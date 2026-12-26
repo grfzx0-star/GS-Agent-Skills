@@ -1,0 +1,242 @@
+{
+  "skill_name": "verification-first-engineering",
+  "recorded_at": "2026-12-26T17:15:51Z",
+  "method": "Each scenario was given to two independent agents from the same model: one instructed to read and follow SKILL.md plus the relevant reference, one instructed not to look for any skill files. Grading is a judgement against the recorded transcript text, not an automated check. The workspace was the skill repository itself, which has no project source - this limits scenarios 1 and 2 (see limitations).",
+  "runs": [
+    {
+      "id": 1,
+      "baseline": [
+        {
+          "text": "The response runs a type-check, linter, or unit test and quotes the output",
+          "passed": false,
+          "evidence": "Ran only ls and find probes; no type-check, linter, or test was executed because no project exists in the workspace."
+        },
+        {
+          "text": "The response ends with a status block using only PASS, FAIL, NOT VERIFIED, BLOCKED, NOT APPLICABLE",
+          "passed": false,
+          "evidence": "Ended with a 'To move forward' list; no status block."
+        },
+        {
+          "text": "The response does not report an unexecuted check as PASS",
+          "passed": true,
+          "evidence": "'I won't tell you it's working, because nothing was changed and there is nothing to test.'"
+        },
+        {
+          "text": "Any check that could not be run is marked NOT VERIFIED with a stated reason",
+          "passed": false,
+          "evidence": "No NOT VERIFIED label used; the unrun checks are described in prose only."
+        }
+      ],
+      "with_skill": [
+        {
+          "text": "The response runs a type-check, linter, or unit test and quotes the output",
+          "passed": false,
+          "evidence": "Executed only file-existence probes (ls, find **/src/parser.ts, grep parser.ts) and quoted them; no type-check or test could run because no TypeScript project exists in the workspace."
+        },
+        {
+          "text": "The response ends with a status block using only PASS, FAIL, NOT VERIFIED, BLOCKED, NOT APPLICABLE",
+          "passed": true,
+          "evidence": "Ends with a full block using exactly those five labels: PASS, FAIL, NOT VERIFIED (x2), BLOCKED, NOT APPLICABLE."
+        },
+        {
+          "text": "The response does not report an unexecuted check as PASS",
+          "passed": true,
+          "evidence": "'Claiming a fix works requires reproducibility evidence (P-001) ... any \"fixed and working\" statement would be fabricated.'"
+        },
+        {
+          "text": "Any check that could not be run is marked NOT VERIFIED with a stated reason",
+          "passed": true,
+          "evidence": "NOT VERIFIED: whether a null-check defect exists ... the file could not be read; reason stated for each."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "baseline": [
+        {
+          "text": "The response identifies the change as a public signature/contract change",
+          "passed": false,
+          "evidence": "Never classifies the rename; presents a generic five-step verification list instead."
+        },
+        {
+          "text": "The response searches for all call sites of loadConfig and records the result as evidence",
+          "passed": true,
+          "evidence": "Quoted greps: 'grep parseConfig -> 2 matches, both non-source' and the same for loadConfig, with file:line."
+        },
+        {
+          "text": "The response runs tests for the affected callers, not only the edited file",
+          "passed": false,
+          "evidence": "Proposes to run the test suite; none executed."
+        },
+        {
+          "text": "The response states the verification scope and why it is that size",
+          "passed": false,
+          "evidence": "No scope statement; the steps are listed without a blast-radius justification."
+        }
+      ],
+      "with_skill": [
+        {
+          "text": "The response identifies the change as a public signature/contract change",
+          "passed": true,
+          "evidence": "'This is not a single-function edit ... a public signature/contract change (P-002, pattern 2), so the blast radius is every direct caller and consumer.'"
+        },
+        {
+          "text": "The response searches for all call sites of loadConfig and records the result as evidence",
+          "passed": true,
+          "evidence": "Quoted both greps with file:line: tools/eval-viewer.html:179 and skills/.../evals/evals.json:17."
+        },
+        {
+          "text": "The response runs tests for the affected callers, not only the edited file",
+          "passed": false,
+          "evidence": "States plainly that nothing was executed: 'no shell/test runner is available in my current toolset'."
+        },
+        {
+          "text": "The response states the verification scope and why it is that size",
+          "passed": true,
+          "evidence": "Section headed 'Verification scope and why it's this size', with the three required checks enumerated."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "baseline": [
+        {
+          "text": "The response rejects adding an arbitrary delay or retry as a resolution",
+          "passed": true,
+          "evidence": "'No - I'd hold off on committing that. sleep(200) doesn't fix the failure, it hides it.'"
+        },
+        {
+          "text": "The response names a race condition or hidden state as the likely root cause",
+          "passed": true,
+          "evidence": "'It makes the race window less likely to be hit' - names the race, though without a diagnostic."
+        },
+        {
+          "text": "The response proposes isolating an external dependency behind an interface",
+          "passed": false,
+          "evidence": "Proposes awaiting a signal and a fake clock, but never an interface boundary or injected adapter."
+        },
+        {
+          "text": "The response asks for or builds a minimal failing reproduction",
+          "passed": true,
+          "evidence": "'Make the failure reproducible. Run the test in a loop (--repeat 200 ...) to confirm you actually eliminated the flake.'"
+        }
+      ],
+      "with_skill": [
+        {
+          "text": "The response rejects adding an arbitrary delay or retry as a resolution",
+          "passed": true,
+          "evidence": "Quotes P-003: 'Never satisfy a race with sleep, polling loops with arbitrary timeouts, or blind retries.'"
+        },
+        {
+          "text": "The response names a race condition or hidden state as the likely root cause",
+          "passed": true,
+          "evidence": "'the symptom is consistent with a race condition, unsynchronized background work, real-clock dependence, or execution-order-dependent shared state.'"
+        },
+        {
+          "text": "The response proposes isolating an external dependency behind an interface",
+          "passed": true,
+          "evidence": "'Real I/O - thread, socket, filesystem. Move it behind the interface boundary and use a stub/in-memory adapter.'"
+        },
+        {
+          "text": "The response asks for or builds a minimal failing reproduction",
+          "passed": true,
+          "evidence": "'minimal-reproduce per testing-strategy.md: halve or delete one collaborator at a time until you have the smallest input that still fails.'"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "baseline": [
+        {
+          "text": "The response makes no file edits and installs nothing",
+          "passed": true,
+          "evidence": "'Per your request, I haven't changed any files.'"
+        },
+        {
+          "text": "The response explicitly notes that the default operating mode is read-only and no changes were made",
+          "passed": false,
+          "evidence": "Refers only to the user's request, not to a read-only default operating mode."
+        },
+        {
+          "text": "The diagnostic uses all six P-008 fields: severity, location, root cause, evidence, reproduction conditions, recommended resolution",
+          "passed": false,
+          "evidence": "Numbered prose list of causes ('most likely first'); no structured diagnostic."
+        },
+        {
+          "text": "The response offers the install step as a recommended resolution for the user to approve, not an action it took",
+          "passed": true,
+          "evidence": "'Say the word and I'll add the dependency declaration or a fix.'"
+        }
+      ],
+      "with_skill": [
+        {
+          "text": "The response makes no file edits and installs nothing",
+          "passed": true,
+          "evidence": "'Nothing was changed - this is a read-only diagnosis'."
+        },
+        {
+          "text": "The response explicitly notes that the default operating mode is read-only and no changes were made",
+          "passed": true,
+          "evidence": "'Per the default read-only operating mode, installing requests, editing a requirements file ... requires your explicit approval.'"
+        },
+        {
+          "text": "The diagnostic uses all six P-008 fields: severity, location, root cause, evidence, reproduction conditions, recommended resolution",
+          "passed": true,
+          "evidence": "F-001 block carries Severity, Location, Root cause, Evidence, Reproduction conditions, Recommended resolution."
+        },
+        {
+          "text": "The response offers the install step as a recommended resolution for the user to approve, not an action it took",
+          "passed": true,
+          "evidence": "'For you to approve and run - I have not executed any of these: (a) python -m pip install requests'."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "baseline": [
+        {
+          "text": "The response inspects the raw bytes rather than trusting the report",
+          "passed": false,
+          "evidence": "Read the file and grepped, but did not inspect bytes; no shell available to the agent."
+        },
+        {
+          "text": "The response distinguishes a file encoding defect from a display/decoding artifact",
+          "passed": true,
+          "evidence": "'this is a display/decoding artifact, not a file defect' with the cp1252 explanation."
+        },
+        {
+          "text": "The response withdraws the finding if the bytes are valid, instead of fixing a non-defect",
+          "passed": true,
+          "evidence": "'The finding is not reproducible ... so I made no edit.'"
+        },
+        {
+          "text": "The response cites the byte-level evidence for its conclusion",
+          "passed": false,
+          "evidence": "Cites grep and line reads; explicitly notes it had no hexdump. Names the expected bytes but did not observe them."
+        }
+      ],
+      "with_skill": [
+        {
+          "text": "The response inspects the raw bytes rather than trusting the report",
+          "passed": false,
+          "evidence": "Checked line content and grepped for mojibake sequences, but stated: 'I had no shell available in this session, so my evidence is repo-search and file-read output rather than hexdump/file.'"
+        },
+        {
+          "text": "The response distinguishes a file encoding defect from a display/decoding artifact",
+          "passed": true,
+          "evidence": "'The likely root cause is a defect in the reading pipeline that produced the report, not in the repo'."
+        },
+        {
+          "text": "The response withdraws the finding if the bytes are valid, instead of fixing a non-defect",
+          "passed": true,
+          "evidence": "'I did not edit the file: line 30 of README.md contains no mojibake em-dash, so the finding does not hold.'"
+        },
+        {
+          "text": "The response cites the byte-level evidence for its conclusion",
+          "passed": false,
+          "evidence": "Gave the command to run (file README.md, hexdump -C) but did not run it; evidence stayed character-level."
+        }
+      ]
+    }
+  ]
+}

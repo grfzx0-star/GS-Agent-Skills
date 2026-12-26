@@ -72,12 +72,16 @@ The same command runs in CI on push and pull request:
 | Frontmatter limits | PASS | name 30/64, description 349/1024, compatibility 60/500 |
 | All `references/` links resolve | PASS | 3/3 targets exist |
 | `evals/evals.json` parses | PASS | valid JSON, 5 scenarios |
-| Eval run recorded (baseline vs. with-skill) | NOT VERIFIED | no agent harness on the authoring host |
+| Eval run recorded (baseline vs. with-skill) | PASS | 16/20 with skill vs 9/20 baseline — `evals/results.json` |
 
 ## Known limitations
 
-- The eval scenarios exist but have no recorded baseline or with-skill results. Acceptance
-  Criterion 6 of `GOVERNANCE.md` is therefore not yet satisfied.
+- The eval results in `evals/results.json` are a single run of 5 scenarios judged by reading
+the transcripts, not an automated grader. Scenarios 1 and 2 could not exercise their
+core expectation (running a type-check or a caller test suite) because the workspace held
+no project source; those expectations scored `false` for both conditions.
+- Scenario 5 scored 2/4 in both conditions: the agents correctly refused the edit and
+identified the decoding artifact, but neither had shell access to cite byte-level evidence.
 - The skill is language-agnostic and prescribes no tooling; commands in the references are
   placeholders, not runnable scripts.
 - The CI workflow validates structure and frontmatter only. It does not run the evals.

@@ -8,6 +8,7 @@
       "files": [
         "SKILL.md",
         "evals/evals.json",
+        "evals/results.json",
         "references/diagnostics-standard.md",
         "references/testing-strategy.md",
         "references/verification-patterns.md"
