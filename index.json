@@ -8,6 +8,7 @@
       "files": [
         "SKILL.md",
         "evals/evals.json",
+        "evals/results.json",
         "references/workspace-boundaries.md",
         "references/worktree-and-branch-hygiene.md"
       ]
@@ -19,6 +20,7 @@
       "files": [
         "SKILL.md",
         "evals/evals.json",
+        "evals/results.json",
         "references/dependency-and-build-hardening.md",
         "references/secrets-and-data-hygiene.md"
       ]

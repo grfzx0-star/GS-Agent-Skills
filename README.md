@@ -1,5 +1,13 @@
 # GS-Agent-Skills
 
+![License](https://img.shields.io/badge/license-MIT-green)
+![Skills](https://img.shields.io/badge/skills-3-blue)
+![Agent Skills](https://img.shields.io/badge/agent--skills-compatible-purple)
+![Validate](https://img.shields.io/github/actions/workflow/status/grfzx0-star/GS-Agent-Skills/validate.yml?label=validate)
+![Evals](https://img.shields.io/badge/evals-15%20scenarios-orange)
+![Tracked Files](https://img.shields.io/badge/tracked%20files-23-lightgrey)
+![Platform](https://img.shields.io/badge/platform-language--agnostic-informational)
+
 A collection of Agent Skills. This repository is a *container*: the skill itself lives under
 `skills/<skill-name>/` and that directory name must match the skill's frontmatter `name`.
 
@@ -29,14 +37,16 @@ GS-Agent-Skills-main/
     │   │   ├── workspace-boundaries.md
     │   │   └── worktree-and-branch-hygiene.md
     │   └── evals/
-    │       └── evals.json     5 evaluation scenarios
+    │       ├── evals.json     5 evaluation scenarios
+    │       └── results.json   recorded baseline vs. with-skill run
     └── secure-engineering-workflows/
         ├── SKILL.md           the skill: frontmatter + instructions
         ├── references/
         │   ├── secrets-and-data-hygiene.md
         │   └── dependency-and-build-hardening.md
         └── evals/
-            └── evals.json     5 evaluation scenarios
+            ├── evals.json     5 evaluation scenarios
+            └── results.json   recorded baseline vs. with-skill run
 ```
 
 ## The skills
@@ -96,6 +106,13 @@ node tools/build-index.mjs
 The same command runs in CI on push and pull request:
 `.github/workflows/validate.yml`.
 
+## Repository Statistics
+
+| Metric | Value |
+| --- | --- |
+| Tracked Files | 23 |
+| Recorded Evaluation Result Sets | 3 |
+
 ## Current verification status
 
 | Check | Status | Evidence |
@@ -107,9 +124,9 @@ The same command runs in CI on push and pull request:
 | `evals/evals.json` parses | PASS | valid JSON, 5 scenarios |
 | Eval run recorded (baseline vs. with-skill) | PASS | 16/20 with skill vs 9/20 baseline — `evals/results.json` |
 | `project-isolation`: `agentskills validate` | PASS | `Valid skill: skills\project-isolation`, exit 0 |
-| `project-isolation`: eval run recorded | NOT VERIFIED | `evals/evals.json` has 5 scenarios; no results run recorded yet |
+| `project-isolation`: eval run recorded | PASS | 19/20 with skill vs 18/20 baseline — `evals/results.json` |
 | `secure-engineering-workflows`: `agentskills validate` | PASS | `Valid skill: skills\secure-engineering-workflows`, exit 0 |
-| `secure-engineering-workflows`: eval run recorded | NOT VERIFIED | `evals/evals.json` has 5 scenarios; no results run recorded yet |
+| `secure-engineering-workflows`: eval run recorded | PASS | 20/20 with skill vs 20/20 baseline — `evals/results.json` |
 
 ## Known limitations
 
@@ -122,10 +139,12 @@ identified the decoding artifact, but neither had shell access to cite byte-leve
 - The skill is language-agnostic and prescribes no tooling; commands in the references are
   placeholders, not runnable scripts.
 - The CI workflow validates structure and frontmatter only. It does not run the evals.
-- `project-isolation`'s eval results are not recorded yet (criterion 6 of `GOVERNANCE.md`
-  is `NOT VERIFIED` until a baseline vs. with-skill run is recorded in
-  `skills/project-isolation/evals/results.json`). The same applies to
-  `secure-engineering-workflows`.
+- `project-isolation`'s eval run scored 19/20 with skill vs 18/20 baseline. Scenario 2
+  scored 3/4 in both conditions because the workspace held no live `UU` conflicts to
+  report; that expectation is recorded `false` for both conditions.
+- `secure-engineering-workflows` scored 20/20 with skill and 20/20 baseline: the baseline
+  model already follows standard security rules for these scenarios, and the equal score
+  is recorded as observed rather than adjusted.
 
 ## License
 
