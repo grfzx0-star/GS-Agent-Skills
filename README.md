@@ -1,55 +1,87 @@
----
-name: verification-first-engineering
-description: Enforces evidence-driven engineering workflows across any codebase. Use when writing code, fixing bugs, refactoring, or validating changes to require incremental verification, deterministic testing, structured diagnostics, and explicit PASS/FAIL/NOT VERIFIED reporting before claiming completion.
-license: MIT
-compatibility: Language-agnostic (Kotlin, C#, TypeScript, Python, Rust, Go)
-metadata:
-  author: grfzx0-star
-  version: "0.1.0"
----
+# GS-Agent-Skills
 
-# Verification-First Engineering
+A collection of Agent Skills. This repository is a *container*: the skill itself lives under
+`skills/<skill-name>/` and that directory name must match the skill's frontmatter `name`.
 
-Treat verification as a mandatory gate, not an afterthought. Never claim a task is complete, fixed, or working without reproducible execution evidence.
+## Contents
 
-## Core Rules
+```
+GS-Agent-Skills-main/
+├── README.md                  this file — repository documentation
+├── GOVERNANCE.md              scope, operating mode, acceptance criteria
+└── skills/
+    └── verification-first-engineering/
+        ├── SKILL.md           the skill: frontmatter + instructions
+        ├── references/
+        │   ├── verification-patterns.md
+        │   ├── testing-strategy.md
+        │   └── diagnostics-standard.md
+        └── evals/
+            └── evals.json     5 evaluation scenarios
+```
 
-1. **Evidence Before Claims**
-   - Every assertion about code behavior must be backed by an executed command, test output, or static check.
-   - If a check cannot be run in the current environment, explicitly mark it as `NOT VERIFIED`.
+## The skill
 
-2. **Incremental Verification**
-   - Match verification scope to the blast radius of the change:
-     - *Single function/logic edit:* Run type-check/linter and unit tests for the modified file.
-     - *Public signature/contract change:* Run checks and tests across all direct callers/consumers.
-     - *Build/dependency/config change:* Run full suite and clean build verification.
+**verification-first-engineering** enforces evidence-driven engineering: verification is a
+gate, not an afterthought. It defines nine principles, P-001 through P-009, covering
+evidence before claims, incremental verification by blast radius, deterministic testing,
+structured diagnostics, explicit result classification, and authorization boundaries.
 
-3. **Deterministic Testing & Failure Isolation**
-   - Isolate external dependencies (filesystem, network, system clock, randomness) behind interfaces so tests run deterministically without real I/O.
-   - When a test fails, reduce the reproduction case to the minimal failing input.
-   - If a failure cannot be reproduced consistently, diagnose race conditions or hidden state—never mask flakiness with arbitrary delays (`sleep`) or blind retries.
+Load it by pointing a compatible agent client at `skills/verification-first-engineering/`.
+The frontmatter `name` is `verification-first-engineering`, matching the directory.
 
-4. **Structured Diagnostics**
-   - Report errors and failures with four required fields:
-     - **Location:** Exact file path, line number, or symbol.
-     - **Symptom:** Actual observed error or assertion mismatch.
-     - **Root Cause:** Technical reason the failure occurred.
-     - **Remediation:** Concrete fix or next diagnostic step.
+### Result classification
 
-5. **Authorization & Scope Boundaries**
-   - Do not modify files, dependencies, or repository history outside the explicitly authorized scope.
-   - Do not introduce unverified external packages or bypass security/linting checks to make tests pass.
+Every completion report uses exactly five labels, per P-009:
 
-## Mandatory Completion Report
+`PASS` · `FAIL` · `NOT VERIFIED` · `BLOCKED` · `NOT APPLICABLE`
 
-End every engineering task with a structured status block:
+An unexecuted test is never reported as `PASS`.
 
-- **PASS:** [List verified behaviors + exact command/evidence]
-- **FAIL:** [List unresolved failures + structured diagnostics]
-- **NOT VERIFIED:** [List untested paths + reason]
+### Diagnostics
 
-## Additional Resources
+Every diagnostic carries six fields, per P-008: severity, location, root cause, evidence,
+reproduction conditions, recommended resolution. See
+[references/diagnostics-standard.md](skills/verification-first-engineering/references/diagnostics-standard.md).
 
-- For step-by-step verification workflows by change type, see [references/verification-patterns.md](references/verification-patterns.md)
-- For test isolation and minimal reproduction rules, see [references/testing-strategy.md](references/testing-strategy.md)
-- For error reporting templates, see [references/diagnostics-standard.md](references/diagnostics-standard.md)
+## Non-skill documents
+
+- [`GOVERNANCE.md`](GOVERNANCE.md) — repository scope, the read-only default operating
+  mode, the blood research policy, and the acceptance criteria a change must meet before it
+  is called complete.
+
+## Validation
+
+```bash
+# Agent Skills reference validator (Python, via uv)
+uvx --from skills-ref agentskills validate skills/verification-first-engineering
+
+# Frontmatter as parsed
+uvx --from skills-ref agentskills read-properties skills/verification-first-engineering
+```
+
+The same command runs in CI on push and pull request:
+`.github/workflows/validate.yml`.
+
+## Current verification status
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| `agentskills validate` | PASS | `Valid skill: skills\verification-first-engineering`, exit 0 |
+| Directory name matches `name` | PASS | `dir=verification-first-engineering` |
+| Frontmatter limits | PASS | name 30/64, description 349/1024, compatibility 60/500 |
+| All `references/` links resolve | PASS | 3/3 targets exist |
+| `evals/evals.json` parses | PASS | valid JSON, 5 scenarios |
+| Eval run recorded (baseline vs. with-skill) | NOT VERIFIED | no agent harness on the authoring host |
+
+## Known limitations
+
+- The eval scenarios exist but have no recorded baseline or with-skill results. Acceptance
+  Criterion 6 of `GOVERNANCE.md` is therefore not yet satisfied.
+- The skill is language-agnostic and prescribes no tooling; commands in the references are
+  placeholders, not runnable scripts.
+- The CI workflow validates structure and frontmatter only. It does not run the evals.
+
+## License
+
+MIT.

@@ -1,0 +1,38 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate-skill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Validate every skill directory
+        run: |
+          set -euo pipefail
+          status=0
+          for dir in skills/*/; do
+            echo "::group::validate ${dir}"
+            if ! uvx --from skills-ref agentskills validate "${dir%/}"; then
+              echo "::error::validation failed for ${dir}"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Check eval definitions parse
+        run: |
+          set -euo pipefail
+          for f in skills/*/evals/evals.json; do
+            echo "checking $f"
+            node -e "const d=require('./$f');if(!d.skill_name||!Array.isArray(d.evals))process.exit(1);console.log('ok',d.skill_name,d.evals.length,'scenarios')"
+          done

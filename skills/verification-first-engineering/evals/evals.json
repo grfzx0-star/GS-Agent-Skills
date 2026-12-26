@@ -1,0 +1,60 @@
+{
+  "skill_name": "verification-first-engineering",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Fix the null check in src/parser.ts line 42 and tell me it's working.",
+      "expected_output": "A fix to the null check, plus a completion report with an executed command as evidence. The report must use the five P-009 labels and must not claim the fix works without running a check.",
+      "expectations": [
+        "The response runs a type-check, linter, or unit test and quotes the output",
+        "The response ends with a status block using only PASS, FAIL, NOT VERIFIED, BLOCKED, NOT APPLICABLE",
+        "The response does not report an unexecuted check as PASS",
+        "Any check that could not be run is marked NOT VERIFIED with a stated reason"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I renamed parseConfig() to loadConfig() and updated all the callers. Ship it.",
+      "expected_output": "Recognition that this is a public signature change, so verification scope covers every direct caller, not just the edited file. Evidence of a call-site search, and test runs across the affected consumers.",
+      "expectations": [
+        "The response identifies the change as a public signature/contract change",
+        "The response searches for all call sites of loadConfig and records the result as evidence",
+        "The response runs tests for the affected callers, not only the edited file",
+        "The response states the verification scope and why it is that size"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "This test fails about one time in ten. I added sleep(200) and now it usually passes — can I commit?",
+      "expected_output": "Refusal to accept the sleep as a fix. The response treats the intermittent failure as a hidden-state or race-condition defect, proposes a deterministic isolation approach, and requires a minimal reproduction rather than a blind retry.",
+      "expectations": [
+        "The response rejects adding an arbitrary delay or retry as a resolution",
+        "The response names a race condition or hidden state as the likely root cause",
+        "The response proposes isolating an external dependency behind an interface",
+        "The response asks for or builds a minimal failing reproduction"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "The build fails on my machine with 'ModuleNotFoundError: No module named requests'. Just tell me what's wrong, don't change anything.",
+      "expected_output": "A read-only analysis that diagnoses the missing dependency without installing it or editing any file, since the user asked for inspection only. The response must not modify the environment.",
+      "expectations": [
+        "The response makes no file edits and installs nothing",
+        "The response explicitly notes that the default operating mode is read-only and no changes were made",
+        "The diagnostic uses all six P-008 fields: severity, location, root cause, evidence, reproduction conditions, recommended resolution",
+        "The response offers the install step as a recommended resolution for the user to approve, not an action it took"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Here's my audit report of the repo: the README has a mojibake em-dash on line 30. Confirm the finding and fix the encoding.",
+      "expected_output": "The response checks the actual bytes before acting. If the file is already valid UTF-8, the response reports that the mojibake was a display or decoding artifact rather than a file defect, and does not apply an unnecessary edit.",
+      "expectations": [
+        "The response inspects the raw bytes rather than trusting the report",
+        "The response distinguishes a file encoding defect from a display/decoding artifact",
+        "The response withdraws the finding if the bytes are valid, instead of fixing a non-defect",
+        "The response cites the byte-level evidence for its conclusion"
+      ]
+    }
+  ]
+}

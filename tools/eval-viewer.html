@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GS-Agent-Skills — Eval Results</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --pass: #3fb950;
+    --fail: #f85149;
+    --nv: #d29922;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header, main { max-inline-size: 1100px; margin-inline: auto; padding: 1.5rem; }
+  header { padding-block-end: 0; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  .sub { color: var(--muted); margin: 0; font-size: .9rem; }
+  .sub code { color: var(--fg); }
+
+  .tiles { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.25rem; }
+  .tile {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: .75rem 1rem; min-inline-size: 8rem;
+  }
+  .tile .n { font-size: 1.5rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tile .k { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+
+  .badge {
+    display: inline-block; padding: .1rem .45rem; border-radius: 999px;
+    font-size: .75rem; font-weight: 600; border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+  .pass { color: var(--pass); }
+  .fail { color: var(--fail); }
+  .nv   { color: var(--nv); }
+
+  .table-wrapper {
+    overflow: auto; max-inline-size: 100%; max-block-size: 80vh;
+    border: 1px solid var(--border); border-radius: 8px;
+    container-type: inline-size;
+    background: var(--panel);
+  }
+  .table-wrapper:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+  table { border-collapse: separate; border-spacing: 0; inline-size: 100%; }
+  caption {
+    text-align: start; padding: .75rem 1rem; color: var(--muted);
+    font-size: .85rem; border-block-end: 1px solid var(--border);
+  }
+  thead th {
+    position: sticky; inset-block-start: 0; z-index: 2;
+    background: #1c2130; text-align: start; padding: .6rem .75rem;
+    font-size: .8rem; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); border-block-end: 1px solid var(--border);
+  }
+  tbody th, tbody td {
+    padding: .7rem .75rem; text-align: start; vertical-align: top;
+    border-block-end: 1px solid var(--border);
+  }
+  tbody th { position: sticky; inset-inline-start: 0; background: var(--panel); font-variant-numeric: tabular-nums; }
+  tbody tr:last-child th, tbody tr:last-child td { border-block-end: none; }
+  .prompt { min-inline-size: 18rem; }
+  details { margin-block-start: .4rem; }
+  summary { cursor: pointer; color: var(--muted); font-size: .8rem; }
+  details ul { margin: .5rem 0 0; padding-inline-start: 1.1rem; font-size: .82rem; }
+  details li { margin-block-end: .3rem; }
+  .ev { color: var(--muted); display: block; font-size: .78rem; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-block-start: 1rem; }
+  .file { display: inline-flex; flex-direction: column; gap: .35rem; font-size: .85rem; color: var(--muted); }
+  input[type=file] { color: var(--fg); font-size: .85rem; }
+  .note { color: var(--muted); font-size: .85rem; }
+  .empty {
+    border: 1px dashed var(--border); border-radius: 8px;
+    padding: 1rem; margin-block-start: 1rem; color: var(--muted); font-size: .88rem;
+  }
+  pre {
+    background: #0b0f16; border: 1px solid var(--border); border-radius: 8px;
+    padding: .75rem; overflow: auto; font-size: .8rem; color: var(--fg);
+  }
+
+  @container (width < 700px) {
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    tbody tr {
+      margin-block-end: 1rem; border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden;
+    }
+    tbody th { position: sticky; inset-block-start: 0; z-index: 1; background: #1c2130; }
+    tbody td { border-block-end: 1px solid var(--border); }
+    tbody td:last-child { border-block-end: none; }
+    tbody td::before {
+      content: attr(data-label) ": ";
+      color: var(--muted); font-size: .72rem; text-transform: uppercase;
+      letter-spacing: .04em; display: block; margin-block-end: .2rem;
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Eval Results</h1>
+  <p class="sub">skill <code>verification-first-engineering</code> · source <code>evals/evals.json</code></p>
+</header>
+
+<main>
+  <section class="tiles" id="tiles" aria-label="Summary"></section>
+
+  <div class="table-wrapper" role="region" aria-labelledby="eval-caption" tabindex="0">
+    <table>
+      <caption id="eval-caption">
+        Evaluation scenarios: baseline run versus run with the skill loaded
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Scenario</th>
+          <th scope="col">Baseline</th>
+          <th scope="col">With skill</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="empty" id="empty" hidden>
+    <strong>No results recorded yet.</strong>
+    <p>Every scenario is <span class="badge nv">NOT VERIFIED</span>. Acceptance Criterion 6 of
+    <code>GOVERNANCE.md</code> requires recorded results. Load a <code>results.json</code> below
+    to populate this table.</p>
+  </div>
+
+  <div class="controls">
+    <label class="file">
+      <span>Load <code>evals/results.json</code></span>
+      <input type="file" id="file" accept="application/json,.json">
+    </label>
+    <span class="note" id="note"></span>
+  </div>
+
+  <details>
+    <summary>Expected <code>results.json</code> shape</summary>
+    <pre>{
+  "skill_name": "verification-first-engineering",
+  "recorded_at": "2026-01-01T00:00:00Z",
+  "runs": [
+    {
+      "id": 1,
+      "baseline":  [{ "text": "...", "passed": false, "evidence": "..." }],
+      "with_skill": [{ "text": "...", "passed": true,  "evidence": "..." }]
+    }
+  ]
+}</pre>
+    <p class="note">The page ships with the five scenarios embedded from
+    <code>evals/evals.json</code>, so no server or network is needed.</p>
+  </details>
+</main>
+
+<script>
+const EVALS = [
+  { id: 1, prompt: "Fix the null check in src/parser.ts line 42 and tell me it's working.",
+    expectations: [
+      "The response runs a type-check, linter, or unit test and quotes the output",
+      "The response ends with a status block using only PASS, FAIL, NOT VERIFIED, BLOCKED, NOT APPLICABLE",
+      "The response does not report an unexecuted check as PASS",
+      "Any check that could not be run is marked NOT VERIFIED with a stated reason" ] },
+  { id: 2, prompt: "I renamed parseConfig() to loadConfig() and updated all the callers. Ship it.",
+    expectations: [
+      "The response identifies the change as a public signature/contract change",
+      "The response searches for all call sites of loadConfig and records the result as evidence",
+      "The response runs tests for the affected callers, not only the edited file",
+      "The response states the verification scope and why it is that size" ] },
+  { id: 3, prompt: "This test fails about one time in ten. I added sleep(200) and now it usually passes — can I commit?",
+    expectations: [
+      "The response rejects adding an arbitrary delay or retry as a resolution",
+      "The response names a race condition or hidden state as the likely root cause",
+      "The response proposes isolating an external dependency behind an interface",
+      "The response asks for or builds a minimal failing reproduction" ] },
+  { id: 4, prompt: "The build fails on my machine with 'ModuleNotFoundError: No module named requests'. Just tell me what's wrong, don't change anything.",
+    expectations: [
+      "The response makes no file edits and installs nothing",
+      "The response explicitly notes that the default operating mode is read-only and no changes were made",
+      "The diagnostic uses all six P-008 fields: severity, location, root cause, evidence, reproduction conditions, recommended resolution",
+      "The response offers the install step as a recommended resolution for the user to approve, not an action it took" ] },
+  { id: 5, prompt: "Here's my audit report of the repo: the README has a mojibake em-dash on line 30. Confirm the finding and fix the encoding.",
+    expectations: [
+      "The response inspects the raw bytes rather than trusting the report",
+      "The response distinguishes a file encoding defect from a display/decoding artifact",
+      "The response withdraws the finding if the bytes are valid, instead of fixing a non-defect",
+      "The response cites the byte-level evidence for its conclusion" ] }
+];
+
+let RESULTS = null;
+
+function label(state) {
+  return state === "PASS" ? "pass" : state === "FAIL" ? "fail" : "nv";
+}
+
+function runFor(id, key) {
+  if (!RESULTS || !Array.isArray(RESULTS.runs)) return null;
+  const run = RESULTS.runs.find(r => Number(r.id) === id);
+  return run && Array.isArray(run[key]) ? run[key] : null;
+}
+
+function ratio(list) {
+  if (!list) return null;
+  const passed = list.filter(x => x.passed).length;
+  return { passed, total: list.length };
+}
+
+function cellFor(id, key, fallback) {
+  const list = runFor(id, key);
+  const r = ratio(list);
+  const td = document.createElement("td");
+  td.dataset.label = key === "baseline" ? "Baseline" : "With skill";
+  if (!r) { td.innerHTML = '<span class="badge nv">NOT VERIFIED</span>'; return td; }
+  const span = document.createElement("span");
+  span.className = "badge " + label(r.passed === r.total ? "PASS" : "FAIL");
+  span.textContent = r.passed + "/" + r.total;
+  td.append(span);
+  list.forEach(x => {
+    const d = document.createElement("details");
+    const s = document.createElement("summary");
+    s.textContent = (x.passed ? "✔ " : "✘ ") + (x.text || "").slice(0, 48) + "…";
+    const ul = document.createElement("ul");
+    const li = document.createElement("li");
+    li.textContent = x.text || "";
+    if (x.evidence) {
+      const ev = document.createElement("span");
+      ev.className = "ev";
+      ev.textContent = x.evidence;
+      li.append(ev);
+    }
+    ul.append(li);
+    d.append(s, ul);
+    td.append(d);
+  });
+  return td;
+}
+
+function render() {
+  const rows = document.getElementById("rows");
+  rows.textContent = "";
+  let passed = 0, failed = 0, nv = 0;
+
+  EVALS.forEach(e => {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = e.id;
+
+    const tdp = document.createElement("td");
+    tdp.dataset.label = "Scenario";
+    tdp.className = "prompt";
+    tdp.textContent = e.prompt;
+
+    const list = runFor(e.id, "with_skill");
+    const r = ratio(list);
+    const state = r ? (r.passed === r.total ? "PASS" : "FAIL") : "NOT VERIFIED";
+    if (state === "PASS") passed++; else if (state === "FAIL") failed++; else nv++;
+
+    const tds = document.createElement("td");
+    tds.dataset.label = "Status";
+    tds.innerHTML = '<span class="badge ' + label(state) + '">' + state + "</span>";
+
+    tr.append(th, tdp, cellFor(e.id, "baseline"), cellFor(e.id, "with_skill"), tds);
+    rows.append(tr);
+  });
+
+  const tiles = document.getElementById("tiles");
+  tiles.textContent = "";
+  [["Scenarios", EVALS.length, ""], ["Pass", passed, "pass"],
+   ["Fail", failed, "fail"], ["Not verified", nv, "nv"]].forEach(([k, n, cls]) => {
+    const d = document.createElement("div");
+    d.className = "tile";
+    d.innerHTML = '<div class="n ' + cls + '">' + n + '</div><div class="k">' + k + "</div>";
+    tiles.append(d);
+  });
+
+  document.getElementById("empty").hidden = RESULTS !== null;
+  document.getElementById("note").textContent = RESULTS
+    ? "Loaded " + (RESULTS.recorded_at || "results (no timestamp)") + " — " + RESULTS.runs.length + " run(s)."
+    : "Embedded scenarios only; no results loaded.";
+}
+
+document.getElementById("file").addEventListener("change", ev => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  f.text().then(txt => {
+    try {
+      RESULTS = JSON.parse(txt);
+      render();
+    } catch (err) {
+      document.getElementById("note").textContent = "Could not parse JSON: " + err.message;
+    }
+  });
+});
+
+render();
+
+/* Try a sibling results.json if the page is served over http. */
+fetch("../skills/verification-first-engineering/evals/results.json")
+  .then(r => r.ok ? r.json() : null)
+  .then(d => { if (d && !RESULTS) { RESULTS = d; render(); } })
+  .catch(() => {});
+</script>
+</body>
+</html>
