@@ -1,0 +1,108 @@
+# Repository Agent Instructions
+
+![Agent Instructions](https://img.shields.io/badge/agent-instructions-blue)
+![Governance](https://img.shields.io/badge/governance-evidence--first-2ea44f)
+![Default Mode](https://img.shields.io/badge/default_mode-READ--ONLY-lightgrey)
+
+These instructions apply to AI coding agents and automated assistants working in this
+repository. They complement `GOVERNANCE.md`; they do not replace the repository's
+Agent Skills.
+
+## 1. Establish Repository Scope
+
+Before any operation that can change repository state:
+
+- Confirm the repository is `grfzx0-star/GS-Agent-Skills`.
+- Confirm the repository root, current branch, and remote using the available Git
+  metadata or commands.
+- Identify the exact files and directories in scope.
+- Inspect the current state of every file before proposing or applying a change.
+- Stop if the repository identity, branch, or requested scope is ambiguous.
+
+Never transfer assumptions, files, dependencies, or configuration from another project.
+
+## 2. Default to Read-Only
+
+Without explicit, task-specific authorization, agents may inspect, analyze, review,
+compare standards, and propose changes.
+
+Do not create or edit files, install dependencies, stage or commit changes, create or
+switch branches, push, merge, delete, release, or deploy unless the user explicitly
+authorizes that specific operation.
+
+Authorization for one operation does not authorize another. Do not interpret a request
+for review as permission to fix findings.
+
+## 3. Apply Repository Skills
+
+Load and follow the relevant skill before performing matching work:
+
+- `verification-first-engineering` for implementation, debugging, refactoring, review,
+  and verification.
+- `project-isolation` before repository, branch, worktree, staging, commit, push,
+  dependency, or parallel-agent operations.
+- `secure-engineering-workflows` for secrets, sensitive data, input validation,
+  dependencies, authentication, and security-relevant changes.
+
+Use the instructions and references in each skill as the detailed source of practice.
+Do not duplicate their full procedures here.
+
+## 4. Engineering and Review Requirements
+
+- Base claims on the actual repository state and relevant changed code.
+- Review the surrounding implementation, callers, contracts, and configuration where
+  needed to establish impact.
+- Prioritize correctness, security, reliability, maintainability, and regression risk.
+- Report only actionable findings supported by evidence.
+- For each finding, provide severity, exact location, root cause, impact, and a concrete
+  remediation.
+- Do not invent test results, runtime behavior, vulnerabilities, or repository facts.
+- Do not make unrelated cleanup or scope-expanding changes.
+
+## 5. Verification and Reporting
+
+Choose verification proportional to the change's blast radius. Prefer deterministic,
+project-native checks and preserve existing security and build controls.
+
+Clearly distinguish executed checks from checks that were not run. An unexecuted check
+must never be reported as passing.
+
+Use exactly these result labels in completion reports:
+
+- `PASS`
+- `FAIL`
+- `NOT VERIFIED`
+- `BLOCKED`
+- `NOT APPLICABLE`
+
+For diagnostics, follow the six-field standard in
+`skills/verification-first-engineering/references/diagnostics-standard.md`:
+severity, location, root cause, evidence, reproduction conditions, and recommended
+resolution.
+
+## 6. Documentation and Repository Integrity
+
+- Keep documentation consistent with the implementation and observed evidence.
+- Preserve the Agent Skills directory/name/frontmatter contract.
+- Do not edit generated files manually when the repository provides a generator.
+- Do not claim CI, validation, or evaluation success without current evidence.
+- Keep changes narrowly scoped to the user's authorized request.
+
+## 7. Security Boundary
+
+Follow `SECURITY.md` and `skills/secure-engineering-workflows/` for security-sensitive
+work. Never place secrets or sensitive values in source, logs, examples, commits, or
+review output. Security testing must remain within explicitly authorized systems and
+scope.
+
+## 8. Completion Report
+
+At the end of an authorized engineering task, report:
+
+1. Exact files changed.
+2. What changed and why.
+3. Commands/checks actually executed and their results.
+4. Any `FAIL`, `NOT VERIFIED`, or `BLOCKED` items.
+5. Remaining risks or follow-up work.
+
+Do not claim completion beyond the evidence available.
