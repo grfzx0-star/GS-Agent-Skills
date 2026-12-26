@@ -13,6 +13,17 @@
       ]
     },
     {
+      "name": "secure-engineering-workflows",
+      "description": "Applies secure engineering practices while writing, reviewing, or running code. Use when handling secrets, credentials, user input, clipboard or saved-state data, authentication, network services, files, dependencies, or build configuration, so that secrets never enter code, logs, or saved state, sensitive data is handled by secure defaults, external dependencies are audited, and security checks are never disabled to make a build pass.",
+      "entrypoint": "https://raw.githubusercontent.com/grfzx0-star/GS-Agent-Skills/main/skills/secure-engineering-workflows/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "evals/evals.json",
+        "references/dependency-and-build-hardening.md",
+        "references/secrets-and-data-hygiene.md"
+      ]
+    },
+    {
       "name": "verification-first-engineering",
       "description": "Enforces evidence-driven engineering workflows across any codebase. Use when writing code, fixing bugs, refactoring, reviewing a diff, or validating a change, so that incremental verification, deterministic tests, structured diagnostics, and explicit PASS/FAIL/NOT VERIFIED/BLOCKED/NOT APPLICABLE reporting are required before completion is claimed.",
       "entrypoint": "https://raw.githubusercontent.com/grfzx0-star/GS-Agent-Skills/main/skills/verification-first-engineering/SKILL.md",
