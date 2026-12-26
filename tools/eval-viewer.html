@@ -225,7 +225,7 @@ function cellFor(id, key, fallback) {
   const r = ratio(list);
   const td = document.createElement("td");
   td.dataset.label = key === "baseline" ? "Baseline" : "With skill";
-  if (!r) { td.innerHTML = '<span class="badge nv">NOT VERIFIED</span>'; return td; }
+  if (!r || r.total === 0) { td.innerHTML = '<span class="badge nv">NOT VERIFIED</span>'; return td; }
   const span = document.createElement("span");
   span.className = "badge " + label(r.passed === r.total ? "PASS" : "FAIL");
   span.textContent = r.passed + "/" + r.total;
@@ -268,7 +268,9 @@ function render() {
 
     const list = runFor(e.id, "with_skill");
     const r = ratio(list);
-    const state = r ? (r.passed === r.total ? "PASS" : "FAIL") : "NOT VERIFIED";
+    const state = (!r || r.total === 0)
+      ? "NOT VERIFIED"
+      : (r.passed === r.total ? "PASS" : "FAIL");
     if (state === "PASS") passed++; else if (state === "FAIL") failed++; else nv++;
 
     const tds = document.createElement("td");
