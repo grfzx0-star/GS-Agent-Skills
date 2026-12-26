@@ -23,11 +23,18 @@ GS-Agent-Skills-main/
     │   └── evals/
     │       ├── evals.json     5 evaluation scenarios
     │       └── results.json   recorded baseline vs. with-skill run
-    └── project-isolation/
+    ├── project-isolation/
+    │   ├── SKILL.md           the skill: frontmatter + instructions
+    │   ├── references/
+    │   │   ├── workspace-boundaries.md
+    │   │   └── worktree-and-branch-hygiene.md
+    │   └── evals/
+    │       └── evals.json     5 evaluation scenarios
+    └── secure-engineering-workflows/
         ├── SKILL.md           the skill: frontmatter + instructions
         ├── references/
-        │   ├── workspace-boundaries.md
-        │   └── worktree-and-branch-hygiene.md
+        │   ├── secrets-and-data-hygiene.md
+        │   └── dependency-and-build-hardening.md
         └── evals/
             └── evals.json     5 evaluation scenarios
 ```
@@ -45,6 +52,11 @@ branches. Before any edit, branch, or commit it requires proving the workspace r
 clones, branching from a clean default branch, staging only scoped files, and assigning
 disjoint paths to parallel agents. It adds P-010 through P-014 and keeps the read-only
 default.
+
+**secure-engineering-workflows** keeps secrets out of code, logs, clipboard, and saved
+state; applies secure defaults for sensitive data; validates untrusted input at trust
+boundaries; audits dependencies before adding them; and forbids disabling security checks
+or build hardening to make a build pass. It adds P-015 through P-019.
 
 Load a skill by pointing a compatible agent client at `skills/<skill-name>/`. Each
 frontmatter `name` matches its directory.
@@ -75,6 +87,7 @@ reproduction conditions, recommended resolution. See
 # Agent Skills reference validator (Python, via uv)
 uvx --from skills-ref agentskills validate skills/verification-first-engineering
 uvx --from skills-ref agentskills validate skills/project-isolation
+uvx --from skills-ref agentskills validate skills/secure-engineering-workflows
 
 # Regenerate index.json after adding or editing a skill
 node tools/build-index.mjs
@@ -95,6 +108,8 @@ The same command runs in CI on push and pull request:
 | Eval run recorded (baseline vs. with-skill) | PASS | 16/20 with skill vs 9/20 baseline — `evals/results.json` |
 | `project-isolation`: `agentskills validate` | PASS | `Valid skill: skills\project-isolation`, exit 0 |
 | `project-isolation`: eval run recorded | NOT VERIFIED | `evals/evals.json` has 5 scenarios; no results run recorded yet |
+| `secure-engineering-workflows`: `agentskills validate` | PASS | `Valid skill: skills\secure-engineering-workflows`, exit 0 |
+| `secure-engineering-workflows`: eval run recorded | NOT VERIFIED | `evals/evals.json` has 5 scenarios; no results run recorded yet |
 
 ## Known limitations
 
@@ -109,7 +124,8 @@ identified the decoding artifact, but neither had shell access to cite byte-leve
 - The CI workflow validates structure and frontmatter only. It does not run the evals.
 - `project-isolation`'s eval results are not recorded yet (criterion 6 of `GOVERNANCE.md`
   is `NOT VERIFIED` until a baseline vs. with-skill run is recorded in
-  `skills/project-isolation/evals/results.json`).
+  `skills/project-isolation/evals/results.json`). The same applies to
+  `secure-engineering-workflows`.
 
 ## License
 
