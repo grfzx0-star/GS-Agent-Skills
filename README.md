@@ -1,12 +1,6 @@
 # GS-Agent-Skills
 
-![License](https://img.shields.io/badge/license-MIT-green)
-![Skills](https://img.shields.io/badge/skills-3-blue)
-![Agent Skills](https://img.shields.io/badge/agent--skills-compatible-purple)
-![Validate](https://img.shields.io/github/actions/workflow/status/grfzx0-star/GS-Agent-Skills/validate.yml?label=validate)
-![Evals](https://img.shields.io/badge/evals-15%20scenarios-orange)
-![Tracked Files](https://img.shields.io/badge/tracked%20files-23-lightgrey)
-![Platform](https://img.shields.io/badge/platform-language--agnostic-informational)
+[![GitHub Repo](https://img.shields.io/badge/github-repo-blue?logo=github)](https://github.com/grfzx0-star/GS-Agent-Skills)
 
 A collection of Agent Skills. This repository is a *container*: the skill itself lives under
 `skills/<skill-name>/` and that directory name must match the skill's frontmatter `name`.
