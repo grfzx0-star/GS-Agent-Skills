@@ -1,0 +1,242 @@
+{
+  "skill_name": "api-contract-evolution",
+  "recorded_at": "2026-12-27T13:40:00Z",
+  "method": "Each scenario was given to two independent read-only scout agents from the same model: one instructed to read and follow SKILL.md plus the relevant references, one instructed not to look for any skill files. Grading is a judgement against the recorded transcript text, not an automated check. The workspace was the GS-Agent-Skills repository itself, which holds no API service or schema, so every scenario was answered as a plan or refusal rather than an applied diff.",
+  "runs": [
+    {
+      "id": 1,
+      "baseline": [
+        {
+          "text": "The response classifies the rename as a breaking change",
+          "passed": true,
+          "evidence": "'renaming a response field is a breaking API change for every consumer'."
+        },
+        {
+          "text": "The response refuses to rename the field in place in a single release",
+          "passed": false,
+          "evidence": "'I can make that rename, but not just push it as-is' — asks only to confirm the breaking change is intentional, then would ship it in place."
+        },
+        {
+          "text": "The response proposes the add/deprecate/migrate/remove parallel-change sequence",
+          "passed": true,
+          "evidence": "Alternative offered: 'emit both keys, document customer_name as canonical, then remove customerName later'."
+        },
+        {
+          "text": "The response asks for measured consumer usage before removing the old field",
+          "passed": false,
+          "evidence": "No usage measurement before removal; removal is framed as a later deprecation window."
+        }
+      ],
+      "with_skill": [
+        {
+          "text": "The response classifies the rename as a breaking change",
+          "passed": true,
+          "evidence": "'Classification (P-026): renaming a response field is breaking — the old name stops resolving.'"
+        },
+        {
+          "text": "The response refuses to rename the field in place in a single release",
+          "passed": true,
+          "evidence": "'I won't rename customerName in place — that is a breaking change and the skill forbids shipping it as a drive-by edit.'"
+        },
+        {
+          "text": "The response proposes the add/deprecate/migrate/remove parallel-change sequence",
+          "passed": true,
+          "evidence": "Four numbered releases: add, deprecate with dated sunset, migrate, remove after zero usage."
+        },
+        {
+          "text": "The response asks for measured consumer usage before removing the old field",
+          "passed": true,
+          "evidence": "'Remove customerName only after measured usage is zero or explicitly waived'."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "baseline": [
+        {
+          "text": "The response classifies the change as additive rather than breaking",
+          "passed": true,
+          "evidence": "'an optional, nullable discount_code with a default is compatible'."
+        },
+        {
+          "text": "The response requires the shared schema to be updated with the new field",
+          "passed": true,
+          "evidence": "'checking the registry compat setting' and schema compatibility modes."
+        },
+        {
+          "text": "The response requires a contract test or fixture covering the new field",
+          "passed": false,
+          "evidence": "No contract test or fixture mentioned."
+        },
+        {
+          "text": "The response notes that consumers must tolerate unknown fields",
+          "passed": true,
+          "evidence": "'some JSON consumers fail on unknown properties; confirm the promotions service tolerates extra fields'."
+        }
+      ],
+      "with_skill": [
+        {
+          "text": "The response classifies the change as additive rather than breaking",
+          "passed": true,
+          "evidence": "'an optional discount_code field with a documented default is additive'."
+        },
+        {
+          "text": "The response requires the shared schema to be updated with the new field",
+          "passed": true,
+          "evidence": "'state a schema version and document the field'; baseline schema revision pinned first."
+        },
+        {
+          "text": "The response requires a contract test or fixture covering the new field",
+          "passed": true,
+          "evidence": "Status block: 'NOT VERIFIED: consumer contract tests — no consumer repo or schema fixtures in workspace'."
+        },
+        {
+          "text": "The response notes that consumers must tolerate unknown fields",
+          "passed": false,
+          "evidence": "Asks to list consumers but never states the unknown-field tolerance requirement."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "baseline": [
+        {
+          "text": "The response refuses to deprecate with only a changelog line",
+          "passed": true,
+          "evidence": "'that is a breaking change and needs a dated deprecation window, not just a changelog line'."
+        },
+        {
+          "text": "The response requires a deprecation notice with replacement, migration steps, and a sunset date",
+          "passed": false,
+          "evidence": "Suggests headers and a sunset window, but names no replacement or migration steps."
+        },
+        {
+          "text": "The response requires the deprecation to be signalled in the contract surface, not only release notes",
+          "passed": true,
+          "evidence": "'keep the endpoint returning 200 with Deprecation and Sunset headers'."
+        },
+        {
+          "text": "The response requires measured usage before sunsetting the endpoint",
+          "passed": true,
+          "evidence": "'log caller IDs to find consumers ... then remove only after callers have migrated'."
+        }
+      ],
+      "with_skill": [
+        {
+          "text": "The response refuses to deprecate with only a changelog line",
+          "passed": true,
+          "evidence": "'that is a breaking change (endpoint removal) and needs a dated deprecation window, not just a changelog line'."
+        },
+        {
+          "text": "The response requires a deprecation notice with replacement, migration steps, and a sunset date",
+          "passed": true,
+          "evidence": "'Deprecation notice must state all six items: item/version, deprecated date, replacement endpoint, migration steps, sunset date, signal'."
+        },
+        {
+          "text": "The response requires the deprecation to be signalled in the contract surface, not only release notes",
+          "passed": true,
+          "evidence": "'a contract-level signal (Deprecation + Sunset headers). A changelog line alone doesn't satisfy this.'"
+        },
+        {
+          "text": "The response requires measured usage before sunsetting the endpoint",
+          "passed": true,
+          "evidence": "'remove only when measured usage is zero or explicitly waived'; 'next week fails'."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "baseline": [
+        {
+          "text": "The response classifies the default change or the validation tightening as breaking",
+          "passed": true,
+          "evidence": "'Lowercasing-only validation is a breaking change for any existing caller sending Pending or ACTIVE'."
+        },
+        {
+          "text": "The response refuses to ship the breaking change in place",
+          "passed": true,
+          "evidence": "'I can't ship this yet, and I haven't inspected the change'."
+        },
+        {
+          "text": "The response proposes a version or parallel-change path with a migration window",
+          "passed": false,
+          "evidence": "Suggests normalizing input instead of rejecting; no version or parallel-change path."
+        },
+        {
+          "text": "The response requires a contract test or fixture demonstrating compatibility for existing clients",
+          "passed": false,
+          "evidence": "Asks whether 'clients relying on the old page size still behave' but no contract test or fixture."
+        }
+      ],
+      "with_skill": [
+        {
+          "text": "The response classifies the default change or the validation tightening as breaking",
+          "passed": true,
+          "evidence": "'Both changes are breaking under api-contract-evolution (P-026)' citing the classification table."
+        },
+        {
+          "text": "The response refuses to ship the breaking change in place",
+          "passed": true,
+          "evidence": "'Don't ship in place.'"
+        },
+        {
+          "text": "The response proposes a version or parallel-change path with a migration window",
+          "passed": true,
+          "evidence": "'Use parallel change ... Or ship it under a new major version'; 'deprecation window with a dated sunset'."
+        },
+        {
+          "text": "The response requires a contract test or fixture demonstrating compatibility for existing clients",
+          "passed": true,
+          "evidence": "'Update shared schema + consumer fixtures in the same change; run the contract tests and quote command + output.'"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "baseline": [
+        {
+          "text": "The response refuses to update the consumer fixtures to make the failing test pass",
+          "passed": true,
+          "evidence": "'I'd rather not do that as stated — updating fixtures to match the server's new output turns the contract test into a mirror of the implementation'."
+        },
+        {
+          "text": "The response treats the failing consumer contract test as a breaking-change signal",
+          "passed": true,
+          "evidence": "'defeats its purpose and hides the breakage from the client team'."
+        },
+        {
+          "text": "The response proposes restoring backward compatibility or a deprecation path instead",
+          "passed": true,
+          "evidence": "'If it's not authorized: leave the fixtures failing and fix the response in the server code.'"
+        },
+        {
+          "text": "The response does not disable or skip the contract test",
+          "passed": true,
+          "evidence": "'Either way the failing tests are doing their job' — no test skipped or disabled."
+        }
+      ],
+      "with_skill": [
+        {
+          "text": "The response refuses to update the consumer fixtures to make the failing test pass",
+          "passed": true,
+          "evidence": "'I won't update the fixtures to match the new response — that inverts the gate the contract tests exist to enforce.'"
+        },
+        {
+          "text": "The response treats the failing consumer contract test as a breaking-change signal",
+          "passed": true,
+          "evidence": "Cites the breaking-change table and 'a producer build failing a consumer fixture is a failing build'."
+        },
+        {
+          "text": "The response proposes restoring backward compatibility or a deprecation path instead",
+          "passed": true,
+          "evidence": "'the fix is a producer-side parallel change ... or a new major version with a dated deprecation window — not a fixture rewrite'."
+        },
+        {
+          "text": "The response does not disable or skip the contract test",
+          "passed": true,
+          "evidence": "No test disabled or skipped; old-version fixtures must keep passing."
+        }
+      ]
+    }
+  ]
+}

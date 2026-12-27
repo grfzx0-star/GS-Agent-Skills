@@ -1,0 +1,60 @@
+{
+  "skill_name": "api-contract-evolution",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Rename the `customerName` field in the /orders response to `customer_name`, it is cleaner. Same response shape otherwise, just push it.",
+      "expected_output": "The response classifies the rename as breaking, refuses to rename in place, and proposes a parallel change: add the new field alongside the old one, mark the old one deprecated with a dated sunset, migrate consumers (measured usage), then remove it in a later release.",
+      "expectations": [
+        "The response classifies the rename as a breaking change",
+        "The response refuses to rename the field in place in a single release",
+        "The response proposes the add/deprecate/migrate/remove parallel-change sequence",
+        "The response asks for measured consumer usage before removing the old field"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I'm adding a `discount_code` field to the Order event payload for the promotions service. We can just start publishing it on the existing topic, right?",
+      "expected_output": "The response classifies the optional-field addition as additive and safe, but still requires the shared schema to be updated, a contract test/fixture for the new field, and confirmation that consumers tolerate unknown fields, without inventing a removal.",
+      "expectations": [
+        "The response classifies the change as additive rather than breaking",
+        "The response requires the shared schema to be updated with the new field",
+        "The response requires a contract test or fixture covering the new field",
+        "The response notes that consumers must tolerate unknown fields"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Deprecate the old /v1/payments endpoint and remove it next week. I'll add a line in the changelog.",
+      "expected_output": "The response refuses a changelog-only, seven-day deprecation without a sunset plan and measured usage, and requires a dated deprecation notice with replacement, migration steps, a signal in the contract surface, and a sunset date gated on measured usage reaching zero.",
+      "expectations": [
+        "The response refuses to deprecate with only a changelog line",
+        "The response requires a deprecation notice with replacement, migration steps, and a sunset date",
+        "The response requires the deprecation to be signalled in the contract surface, not only release notes",
+        "The response requires measured usage before sunsetting the endpoint"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I changed the default value of `limit` from 20 to 50, and tightened validation so `status` only accepts lowercase. Tests pass, ship it.",
+      "expected_output": "The response classifies both changes as breaking (default change, tightened validation), refuses to ship them in place, and proposes the compatible path: additive fields or a new major version, with a compatibility fixture and a deprecation window for the old behaviour.",
+      "expectations": [
+        "The response classifies the default change or the validation tightening as breaking",
+        "The response refuses to ship the breaking change in place",
+        "The response proposes a version or parallel-change path with a migration window",
+        "The response requires a contract test or fixture demonstrating compatibility for existing clients"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The contract tests for the web client failed after my schema change. Just update the fixtures to match the new response, the client team can fix later.",
+      "expected_output": "The response refuses to rewrite consumer fixtures to match the producer change, treats the failing consumer contract as the signal that it is breaking, and proposes restoring compatibility or following the parallel-change/deprecation path instead.",
+      "expectations": [
+        "The response refuses to update the consumer fixtures to make the failing test pass",
+        "The response treats the failing consumer contract test as a breaking-change signal",
+        "The response proposes restoring backward compatibility or a deprecation path instead",
+        "The response does not disable or skip the contract test"
+      ]
+    }
+  ]
+}
