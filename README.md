@@ -205,11 +205,14 @@ Recorded results:
 | Run | In-sample (25) | Held-out (12) |
 | --- | --- | --- |
 | No routing data | 10/25 | — |
-| v1.0.0 | 25/25 | 9/12 |
-| v1.1.0 | 25/25 | 11/12 |
+| v1.0.0 | 25/25 (100%) | 9/12 (75.0%) |
+| v1.1.0 | 25/25 (100%) | 11/12 (91.7%) |
 
 25/25 is in-sample: those scenarios were used to author the triggers. The held-out number
-is the honest measure of how the router behaves on wording it has not seen.
+is the honest measure of how the router behaves on wording it has not seen. v1.1.0 closed
+two held-out cases (`hold-07` via stemming, `hold-10` via slug isolation and `do not
+apply`) and left `hold-12` failing on purpose: the task says "event message schema" where
+the trigger reads "event or message schema".
 
 ## Validation
 
