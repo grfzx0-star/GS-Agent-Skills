@@ -43,6 +43,10 @@ Load and follow the relevant skill before performing matching work:
   dependency, or parallel-agent operations.
 - `secure-engineering-workflows` for secrets, sensitive data, input validation,
   dependencies, authentication, and security-relevant changes.
+- `release-and-rollback-safety` before deploying, publishing, tagging, applying a
+  migration, or changing configuration in a shared environment.
+- `api-contract-evolution` when changing a published API, payload, event schema, SDK
+  surface, CLI flag, or file format, or when deprecating or versioning a contract.
 
 Use the instructions and references in each skill as the detailed source of practice.
 Do not duplicate their full procedures here.
