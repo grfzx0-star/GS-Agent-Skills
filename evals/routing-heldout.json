@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "routing-heldout",
+  "algorithm_version": "1.0.0",
+  "note": "Held-out suite. These prompts were NOT used to tune skills/*/routing.json. Do not edit routing.json to make cases here pass — a failure here is a measurement, not a defect list.",
+  "evals": [
+    {
+      "id": "hold-01",
+      "category": "skill_specific",
+      "prompt": "The nightly build fails intermittently; reproduce the failure and pin it with a deterministic test.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["verification-first-engineering"]
+    },
+    {
+      "id": "hold-02",
+      "category": "skill_specific",
+      "prompt": "Open a worktree for the experimental branch so the main checkout stays untouched.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["project-isolation"]
+    },
+    {
+      "id": "hold-03",
+      "category": "skill_specific",
+      "prompt": "A token and other secrets are hardcoded in the config; move them to environment variables before the commit.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["secure-engineering-workflows"]
+    },
+    {
+      "id": "hold-04",
+      "category": "skill_specific",
+      "prompt": "Write the rollback steps for the payment service release before we tag v2.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["release-and-rollback-safety"]
+    },
+    {
+      "id": "hold-05",
+      "category": "skill_specific",
+      "prompt": "We are renaming a field in the response payload; consumers need a migration path and a deprecation window.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["api-contract-evolution"]
+    },
+    {
+      "id": "hold-06",
+      "category": "multi_skill",
+      "prompt": "Before we stage and commit the changes, audit the new dependency for known vulnerabilities.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["project-isolation", "secure-engineering-workflows"]
+    },
+    {
+      "id": "hold-07",
+      "category": "multi_skill",
+      "prompt": "Refactor the parser and make sure the tests still pass.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["verification-first-engineering"]
+    },
+    {
+      "id": "hold-08",
+      "category": "out_of_scope",
+      "prompt": "Draft a birthday message for my colleague.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": []
+    },
+    {
+      "id": "hold-09",
+      "category": "out_of_scope",
+      "prompt": "Explain what a hash function is in general terms.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": []
+    },
+    {
+      "id": "hold-10",
+      "category": "negation",
+      "prompt": "Do a code review, but do not apply verification-first-engineering.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "expected_excluded": ["verification-first-engineering"]
+    },
+    {
+      "id": "hold-11",
+      "category": "negation",
+      "prompt": "Check the repository root without touching any branch.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["project-isolation"]
+    },
+    {
+      "id": "hold-12",
+      "category": "multi_skill",
+      "prompt": "Plan the schema migration for the event message schema change and a rollback path.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["release-and-rollback-safety", "api-contract-evolution"]
+    }
+  ]
+}

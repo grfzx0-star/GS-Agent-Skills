@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "skill_name": "verification-first-engineering",
+  "triggers": [
+    "writing code",
+    "fixing bugs",
+    "fix a bug",
+    "refactoring",
+    "reviewing a diff",
+    "code review",
+    "validating a change",
+    "deterministic test",
+    "run the tests",
+    "test suite",
+    "flaky",
+    "reproduction test",
+    "verification",
+    "structured diagnostics",
+    "unit tests",
+    "contract fixtures"
+  ],
+  "exclusions": [
+    "documentation-only change",
+    "general knowledge question"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "skill_name": "project-isolation",
+  "triggers": [
+    "switching branches",
+    "switch branch",
+    "staging or committing",
+    "commit the changes",
+    "git push",
+    "pull request",
+    "installing dependencies",
+    "parallel agents",
+    "worktree",
+    "repository boundaries",
+    "repository root",
+    "git status",
+    "git rev-parse",
+    "repo isolation",
+    "virtualenv",
+    "installing a package"
+  ],
+  "exclusions": [
+    "read-only inspection",
+    "documentation-only change"
+  ]
+}

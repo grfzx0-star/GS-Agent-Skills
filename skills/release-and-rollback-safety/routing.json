@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "skill_name": "release-and-rollback-safety",
+  "triggers": [
+    "publishing a package",
+    "database migration",
+    "schema migration",
+    "expand/contract",
+    "shared environment",
+    "version tag",
+    "rollback plan",
+    "rollback",
+    "canary",
+    "stop condition",
+    "production release",
+    "artifact"
+  ],
+  "exclusions": [
+    "documentation-only change",
+    "general knowledge question"
+  ]
+}
