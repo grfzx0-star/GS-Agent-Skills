@@ -5,7 +5,7 @@
 ![Agent Skills](https://img.shields.io/badge/agent--skills-compatible-purple)
 ![Validate](https://img.shields.io/github/actions/workflow/status/grfzx0-star/GS-Agent-Skills/validate.yml?label=validate)
 ![Evals](https://img.shields.io/badge/evals-20%20scenarios-orange)
-![Tracked Files](https://img.shields.io/badge/tracked%20files-30-lightgrey)
+![Tracked Files](https://img.shields.io/badge/tracked%20files-31-lightgrey)
 ![Platform](https://img.shields.io/badge/platform-language--agnostic-informational)
 
 A collection of Agent Skills. This repository is a *container*: the skill itself lives under
@@ -128,7 +128,7 @@ The same command runs in CI on push and pull request:
 
 | Metric | Value |
 | --- | --- |
-| Tracked Files | 30 |
+| Tracked Files | 31 |
 | Recorded Evaluation Result Sets | 4 |
 
 ## Current verification status
