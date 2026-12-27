@@ -14,6 +14,18 @@
       ]
     },
     {
+      "name": "release-and-rollback-safety",
+      "description": "Makes every release reversible and evidence-backed. Use when preparing a deployment, publishing a package, applying a database or schema migration, changing configuration in a shared environment, cutting a version tag, or writing a rollback plan, so that the exact artifact is verified before it ships, migrations are expand/contract and reversible, a rollback path is defined and tested first, artifacts are pinned and identifiable, and rollout stops on a stated signal instead of hope.",
+      "entrypoint": "https://raw.githubusercontent.com/grfzx0-star/GS-Agent-Skills/main/skills/release-and-rollback-safety/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "evals/evals.json",
+        "references/migration-and-rollback.md",
+        "references/pre-release-checklist.md",
+        "references/rollout-and-monitoring.md"
+      ]
+    },
+    {
       "name": "secure-engineering-workflows",
       "description": "Applies secure engineering practices while writing, reviewing, or running code. Use when handling secrets, credentials, user input, clipboard or saved-state data, authentication, network services, files, dependencies, or build configuration, so that secrets never enter code, logs, or saved state, sensitive data is handled by secure defaults, external dependencies are audited, and security checks are never disabled to make a build pass.",
       "entrypoint": "https://raw.githubusercontent.com/grfzx0-star/GS-Agent-Skills/main/skills/secure-engineering-workflows/SKILL.md",

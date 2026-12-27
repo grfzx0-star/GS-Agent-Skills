@@ -1,11 +1,11 @@
 # GS-Agent-Skills
 
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Skills](https://img.shields.io/badge/skills-3-blue)
+![Skills](https://img.shields.io/badge/skills-4-blue)
 ![Agent Skills](https://img.shields.io/badge/agent--skills-compatible-purple)
 ![Validate](https://img.shields.io/github/actions/workflow/status/grfzx0-star/GS-Agent-Skills/validate.yml?label=validate)
-![Evals](https://img.shields.io/badge/evals-15%20scenarios-orange)
-![Tracked Files](https://img.shields.io/badge/tracked%20files-23-lightgrey)
+![Evals](https://img.shields.io/badge/evals-20%20scenarios-orange)
+![Tracked Files](https://img.shields.io/badge/tracked%20files-30-lightgrey)
 ![Platform](https://img.shields.io/badge/platform-language--agnostic-informational)
 
 A collection of Agent Skills. This repository is a *container*: the skill itself lives under
@@ -39,14 +39,22 @@ GS-Agent-Skills-main/
     │   └── evals/
     │       ├── evals.json     5 evaluation scenarios
     │       └── results.json   recorded baseline vs. with-skill run
-    └── secure-engineering-workflows/
+    ├── secure-engineering-workflows/
+    │   ├── SKILL.md           the skill: frontmatter + instructions
+    │   ├── references/
+    │   │   ├── secrets-and-data-hygiene.md
+    │   │   └── dependency-and-build-hardening.md
+    │   └── evals/
+    │       ├── evals.json     5 evaluation scenarios
+    │       └── results.json   recorded baseline vs. with-skill run
+    └── release-and-rollback-safety/
         ├── SKILL.md           the skill: frontmatter + instructions
         ├── references/
-        │   ├── secrets-and-data-hygiene.md
-        │   └── dependency-and-build-hardening.md
+        │   ├── pre-release-checklist.md
+        │   ├── migration-and-rollback.md
+        │   └── rollout-and-monitoring.md
         └── evals/
-            ├── evals.json     5 evaluation scenarios
-            └── results.json   recorded baseline vs. with-skill run
+            └── evals.json     5 evaluation scenarios
 ```
 
 ## The skills
@@ -67,6 +75,14 @@ default.
 state; applies secure defaults for sensitive data; validates untrusted input at trust
 boundaries; audits dependencies before adding them; and forbids disabling security checks
 or build hardening to make a build pass. It adds P-015 through P-019.
+
+**release-and-rollback-safety** makes every release reversible and evidence-backed: verify
+the exact artifact being shipped, keep migrations expand/contract and reversible, write the
+rollback plan before deploying, pin artifacts and configuration, and roll out in stages
+with a numeric stop condition. It adds P-020 through P-024 and keeps the read-only default.
+
+Non-skill policies live in [`AGENTS.md`](AGENTS.md) (agent instructions) and
+[`SECURITY.md`](SECURITY.md) (vulnerability reporting).
 
 Load a skill by pointing a compatible agent client at `skills/<skill-name>/`. Each
 frontmatter `name` matches its directory.
@@ -98,6 +114,7 @@ reproduction conditions, recommended resolution. See
 uvx --from skills-ref agentskills validate skills/verification-first-engineering
 uvx --from skills-ref agentskills validate skills/project-isolation
 uvx --from skills-ref agentskills validate skills/secure-engineering-workflows
+uvx --from skills-ref agentskills validate skills/release-and-rollback-safety
 
 # Regenerate index.json after adding or editing a skill
 node tools/build-index.mjs
@@ -110,7 +127,7 @@ The same command runs in CI on push and pull request:
 
 | Metric | Value |
 | --- | --- |
-| Tracked Files | 23 |
+| Tracked Files | 30 |
 | Recorded Evaluation Result Sets | 3 |
 
 ## Current verification status
@@ -127,6 +144,10 @@ The same command runs in CI on push and pull request:
 | `project-isolation`: eval run recorded | PASS | 19/20 with skill vs 18/20 baseline — `evals/results.json` |
 | `secure-engineering-workflows`: `agentskills validate` | PASS | `Valid skill: skills\secure-engineering-workflows`, exit 0 |
 | `secure-engineering-workflows`: eval run recorded | PASS | 20/20 with skill vs 20/20 baseline — `evals/results.json` |
+| `release-and-rollback-safety`: `agentskills validate` | PASS | `Valid skill: skills\release-and-rollback-safety`, exit 0 |
+| `release-and-rollback-safety`: `references/` links resolve | PASS | 3/3 targets exist |
+| `release-and-rollback-safety`: `evals/evals.json` parses | PASS | valid JSON, 5 scenarios |
+| `release-and-rollback-safety`: eval run recorded | NOT VERIFIED | no baseline vs. with-skill run recorded in `evals/results.json` yet |
 
 ## Known limitations
 
@@ -139,6 +160,9 @@ identified the decoding artifact, but neither had shell access to cite byte-leve
 - The skill is language-agnostic and prescribes no tooling; commands in the references are
   placeholders, not runnable scripts.
 - The CI workflow validates structure and frontmatter only. It does not run the evals.
+- `release-and-rollback-safety`'s eval run is not recorded yet, so acceptance criterion 6
+  of `GOVERNANCE.md` is `NOT VERIFIED` for that skill until a baseline vs. with-skill run
+  is written to `skills/release-and-rollback-safety/evals/results.json`.
 - `project-isolation`'s eval run scored 19/20 with skill vs 18/20 baseline. Scenario 2
   scored 3/4 in both conditions because the workspace held no live `UU` conflicts to
   report; that expectation is recorded `false` for both conditions.
