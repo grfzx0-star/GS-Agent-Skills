@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "suite": "routing-evals",
-  "algorithm_version": "1.0.0",
+  "algorithm_version": "1.1.0",
   "contract": {
     "explicit_slug": 100,
     "exact_trigger": 40,
@@ -19,6 +19,9 @@
     "post_trigger_result": "19 / 25",
     "post_trigger_tuning_result": "25 / 25",
     "tuning_note": "Triggers were tuned against this suite, so 25/25 is an in-sample result. An independent held-out suite is required before claiming general accuracy.",
+    "v1_1_0_in_sample": "25 / 25",
+    "v1_1_0_heldout": "11 / 12",
+    "v1_0_0_heldout": "9 / 12",
     "false_positives": ["eval-25"],
     "remaining_misses": ["eval-06", "eval-08", "eval-10", "eval-23", "eval-24"],
     "note": "Algorithm v1.0 was NOT modified between the two runs; the delta comes only from trigger data."

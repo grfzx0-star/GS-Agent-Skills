@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Deterministic local skill router for GS-Agent-Skills.
-// Matching Contract v1.0 · advisory only · read-only · no network.
+// Matching Contract v1.1.0 — advisory only, read-only, no network.
 // Usage:
 //   node tools/resolve-skills.mjs --text "..." [--json] [--explain] [--index index.json]
 import { readFileSync } from "node:fs";
 
-const ALGORITHM_VERSION = "1.0.0";
+const ALGORITHM_VERSION = "1.1.0";
 
 const WEIGHTS = {
   explicit_slug: 100,
@@ -19,8 +19,14 @@ const WEIGHTS = {
 
 const NEGATION_CUES = [
   "do not use",
+  "do not apply",
+  "do not load",
   "don t use",
+  "don t apply",
   "dont use",
+  "dont apply",
+  "never use",
+  "never apply",
   "avoid",
   "skip",
   "without",
@@ -34,6 +40,28 @@ const STOPWORDS = new Set(
   ).split(" ")
 );
 
+// Explicit noun/verb pairs the generic suffix rules cannot bridge.
+const STEM_EXCEPTIONS = new Map([
+  ["migration", "migrate"],
+  ["migrations", "migrate"],
+  ["validation", "validate"],
+  ["deprecation", "deprecate"],
+  ["isolation", "isolate"],
+  ["deployment", "deploy"],
+  ["refactoring", "refactor"],
+]);
+
+// Bounded morphological normalization: only words of length >= 5, so short
+// tokens (test, diff, slug, pin) are never eroded.
+function stem(word) {
+  if (word.length < 5) return word;
+  const exception = STEM_EXCEPTIONS.get(word);
+  if (exception) return exception;
+  let w = word.replace(/(ing|ies|ed|es|s)$/, "");
+  if (w.endsWith("e") && w.length > 3) w = w.slice(0, -1);
+  return w.length >= 3 ? w : word;
+}
+
 function normalize(text) {
   return String(text)
     .toLowerCase()
@@ -44,6 +72,10 @@ function normalize(text) {
 
 function tokens(text) {
   return normalize(text).split(" ").filter(Boolean);
+}
+
+function stemmedTokens(text) {
+  return tokens(text).map(stem);
 }
 
 function splitClauses(text) {
@@ -63,23 +95,48 @@ function keywordsOf(triggers) {
   return [...out];
 }
 
+function findRun(haystack, needle) {
+  if (!needle.length || needle.length > haystack.length) return -1;
+  for (let i = 0; i <= haystack.length - needle.length; i++) {
+    let hit = true;
+    for (let j = 0; j < needle.length; j++) {
+      if (haystack[i + j] !== needle[j]) {
+        hit = false;
+        break;
+      }
+    }
+    if (hit) return i;
+  }
+  return -1;
+}
+
+// Word-boundary phrase match over stemmed tokens (v1.1 replaces substring includes()).
+function containsPhrase(haystackStems, phrase) {
+  return findRun(haystackStems, stemmedTokens(phrase)) !== -1;
+}
+
 function negatedSkills(text, skills) {
   const excluded = new Map();
   for (const clause of splitClauses(text)) {
     for (const cue of NEGATION_CUES) {
       let index = clause.indexOf(cue);
       while (index !== -1) {
-        const after = clause.slice(index + cue.length).trim().split(" ").filter(Boolean);
-        const window = after.slice(0, WEIGHTS.negation_window_tokens).join(" ");
+        const after = clause
+          .slice(index + cue.length)
+          .trim()
+          .split(" ")
+          .filter(Boolean);
+        const windowTokens = after.slice(0, WEIGHTS.negation_window_tokens);
+        const windowStems = windowTokens.map(stem);
+
         for (const skill of skills) {
-          if (window.includes(skill.name.toLowerCase())) {
+          if (windowTokens.includes(skill.name.toLowerCase())) {
             excluded.set(skill.name, { reason: "explicit_negation", matched_clause: clause });
             continue;
           }
           const exclusions = Array.isArray(skill.exclusions) ? skill.exclusions : [];
           for (const phrase of exclusions) {
-            const normalizedPhrase = normalize(phrase);
-            if (normalizedPhrase && window.includes(normalizedPhrase)) {
+            if (containsPhrase(windowStems, phrase)) {
               excluded.set(skill.name, {
                 reason: "explicit_negation",
                 matched_clause: clause,
@@ -96,23 +153,34 @@ function negatedSkills(text, skills) {
   return excluded;
 }
 
-function scoreSkill(skill, normalizedText, tokenSet) {
+function scoreSkill(skill, tokenList, stemSet) {
   const triggers = Array.isArray(skill.triggers) ? skill.triggers : [];
   const matched = [];
   let score = 0;
 
-  if (tokens(normalizedText).includes(skill.name.toLowerCase())) {
+  const slugTokens = [skill.name.toLowerCase()];
+  const slugIndex = findRun(tokenList, slugTokens);
+  const slugHit = slugIndex !== -1;
+
+  if (slugHit) {
     score += WEIGHTS.explicit_slug;
     matched.push({ rule: "explicit_slug", value: skill.name, points: WEIGHTS.explicit_slug });
   }
 
-  const triggerHits = triggers.filter((t) => normalizedText.includes(normalize(t)));
+  // v1.1: triggers and keywords are matched outside the slug span, so naming a
+  // skill can never add trigger points for the words inside its own name.
+  const scopedTokens = slugHit
+    ? [...tokenList.slice(0, slugIndex), ...tokenList.slice(slugIndex + slugTokens.length)]
+    : tokenList;
+  const scopedStems = scopedTokens.map(stem);
+
+  const triggerHits = triggers.filter((t) => containsPhrase(scopedStems, t));
   for (const hit of triggerHits) {
     score += WEIGHTS.exact_trigger;
     matched.push({ rule: "exact_trigger", value: hit, points: WEIGHTS.exact_trigger });
   }
 
-  const keywordHits = keywordsOf(triggers).filter((k) => tokenSet.has(k));
+  const keywordHits = keywordsOf(triggers).filter((k) => stemSet.has(stem(k)));
   const keywordPoints = Math.min(WEIGHTS.keyword_cap, keywordHits.length * WEIGHTS.unique_keyword);
   if (keywordPoints > 0) {
     score += keywordPoints;
@@ -131,7 +199,7 @@ function parseArgs(argv) {
     else if (a === "--text") args.text = argv[++i] ?? "";
     else if (a === "--index") args.index = argv[++i] ?? "index.json";
     else if (a === "--help" || a === "-h") {
-      console.log("Usage: node tools/resolve-skills.mjs --text \"...\" [--json] [--explain] [--index path]");
+      console.log('Usage: node tools/resolve-skills.mjs --text "..." [--json] [--explain] [--index path]');
       process.exit(0);
     }
   }
@@ -159,11 +227,11 @@ function main() {
 
   const skills = index.skills;
   const text = args.text;
-  const normalizedText = normalize(text);
-  const tokenSet = new Set(tokens(text));
+  const tokenList = tokens(text);
+  const stemSet = new Set(tokenList.map(stem));
   const excluded = negatedSkills(text, skills);
 
-  const scored = skills.map((skill) => ({ skill, ...scoreSkill(skill, normalizedText, tokenSet) }));
+  const scored = skills.map((skill) => ({ skill, ...scoreSkill(skill, tokenList, stemSet) }));
 
   const eligible = scored
     .filter((s) => !excluded.has(s.skill.name) && s.score >= WEIGHTS.threshold)
@@ -191,6 +259,7 @@ function main() {
       name,
       reason: info.reason,
       matched_clause: info.matched_clause,
+      ...(info.matched_exclusion ? { matched_exclusion: info.matched_exclusion } : {}),
     })),
     rejected_skills: [
       ...scored

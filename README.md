@@ -173,13 +173,24 @@ Agent Skills frontmatter contract stay untouched:
 }
 ```
 
-Scoring (Matching Contract v1.0): explicit slug +100, exact trigger +40, unique keyword
+Scoring (Matching Contract v1.1.0): explicit slug +100, exact trigger +40, unique keyword
 +10 capped at 25, threshold 30, at most 3 skills, ties broken by trigger count then slug.
-A negation cue (`do not use`, `avoid`, `skip`, `without`, `exclude`) excludes a skill
-whose slug or exclusion phrase appears within 6 tokens in the same clause. The
-`description` field is never scored. `build-index.mjs` fails closed on a malformed
-`routing.json` (wrong schema version, unknown field, duplicate or empty value, or a
-phrase present in both `triggers` and `exclusions`).
+A negation cue (`do not use`, `do not apply`, `do not load`, `never use`, `never apply`,
+`avoid`, `skip`, `without`, `exclude`) excludes a skill whose slug or exclusion phrase
+appears within 6 tokens in the same clause. The `description` field is never scored.
+`build-index.mjs` fails closed on a malformed `routing.json` (wrong schema version,
+unknown field, duplicate or empty value, or a phrase present in both `triggers` and
+`exclusions`).
+
+v1.1.0 changed three things in `tools/resolve-skills.mjs` only, leaving routing data and
+both eval suites untouched:
+
+- Triggers and keywords are matched on word boundaries over stemmed tokens rather than by
+  substring containment.
+- The skill slug is stripped from the text before triggers are scored, so naming a skill
+  can no longer add trigger points for the words inside its own name.
+- Bounded morphological normalization (words of length >= 5 plus an explicit
+  noun/verb table) lets `refactor` match `refactoring` and `migrate` match `migration`.
 
 ```bash
 node tools/resolve-skills.mjs --text "run the tests before merging" --explain
@@ -189,8 +200,16 @@ node tools/eval-router.mjs --suite evals/routing-heldout.json   # 12 held-out sc
 node tools/build-index.mjs --check                              # exit 1 on index drift
 ```
 
-Recorded results: 10/25 with no routing data, 25/25 after authoring triggers (in-sample),
-9/12 on the held-out suite. The gap between the last two is a known generalization gap.
+Recorded results:
+
+| Run | In-sample (25) | Held-out (12) |
+| --- | --- | --- |
+| No routing data | 10/25 | — |
+| v1.0.0 | 25/25 | 9/12 |
+| v1.1.0 | 25/25 | 11/12 |
+
+25/25 is in-sample: those scenarios were used to author the triggers. The held-out number
+is the honest measure of how the router behaves on wording it has not seen.
 
 ## Validation
 
@@ -272,10 +291,11 @@ identified the decoding artifact, but neither had shell access to cite byte-leve
   model already follows standard security rules for these scenarios, and the equal score
   is recorded as observed rather than adjusted.
 
-- **Local skill router (v1.0) is not ready to be trusted as an accuracy claim.** It scores
-  25/25 on `evals/routing-evals.json`, but those 25 scenarios were used to author the
-  triggers, so 25/25 is an in-sample result. On the independent `evals/routing-heldout.json`
-  suite it scores 9/12 (75%). Three structural causes, measured with the held-out suite:
+- **The local skill router's accuracy claim rests on the held-out suite, not on 25/25.**
+  The 25 scenarios in `evals/routing-evals.json` authored the triggers, so 25/25 is
+  in-sample. On the independent `evals/routing-heldout.json` suite v1.0.0 scored 9/12
+  (75%) and v1.1.0 scores 11/12. Three structural causes were measured, and v1.1.0
+  addresses the first two:
 
   1. Trigger matching uses substring containment with no word boundary, so a trigger can
      match inside a longer word or inside a skill slug itself.
@@ -283,6 +303,11 @@ identified the decoding artifact, but neither had shell access to cite byte-leve
      not recognized, so a negated skill can still be selected.
   3. Trigger phrases are matched literally, with no stemming: `refactoring` does not match
      `refactor`.
+
+  v1.1.0 fixed causes 1 and 2 and added bounded stemming for cause 3. The one remaining
+  held-out failure (`hold-12`) is a phrasing gap, not a stemming gap: the task says
+  "event message schema" while the trigger reads "event or message schema". It is left
+  failing on purpose.
 
   Do not tune `routing.json` against the held-out suite; that would destroy its value as a
   measurement. The fix belongs in an algorithm revision, not in more trigger data.
