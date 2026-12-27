@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/grfzx0-star/GS-Agent-Skills/blob/main/governance/gate-record.schema.json",
+  "title": "Governance Gate Record",
+  "description": "One auditable G0-G5 decision pinned to an exact repository commit and supported by reproducible evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "gate_id", "status", "repository", "commit_sha", "scope", "executor_id", "reviewer", "criteria", "evidence", "decision", "write_lock"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "gate_id": { "enum": ["G0", "G1", "G2", "G3", "G4", "G5"] },
+    "status": { "enum": ["PASS", "FAIL", "NOT VERIFIED", "BLOCKED", "NOT APPLICABLE"] },
+    "repository": {
+      "type": "object", "additionalProperties": false,
+      "required": ["full_name", "url"],
+      "properties": {
+        "full_name": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+        "url": { "type": "string", "format": "uri" },
+        "branch": { "type": "string", "minLength": 1 }
+      }
+    },
+    "commit_sha": { "type": "string", "pattern": "^[a-fA-F0-9]{40}$" },
+    "scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["in_scope_paths", "out_of_scope_paths"],
+      "properties": {
+        "in_scope_paths": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "out_of_scope_paths": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "executor_id": { "type": "string", "minLength": 1 },
+    "reviewer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "role"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "role": { "enum": ["executor", "independent_reviewer", "human_approver"] }
+      }
+    },
+    "criteria": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["evidence_id", "kind", "locator", "sha256", "observed_at", "result"],
+        "properties": {
+          "evidence_id": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["command", "test", "ci", "commit", "review", "artifact", "manual-observation", "policy"] },
+          "locator": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+          "observed_at": { "type": "string", "format": "date-time" },
+          "result": { "enum": ["PASS", "FAIL", "NOT VERIFIED", "BLOCKED", "NOT APPLICABLE"] },
+          "command": { "type": "string" },
+          "exit_code": { "type": "integer" },
+          "run_id": { "type": ["string", "integer"] },
+          "source_commit_sha": { "type": "string", "pattern": "^[a-fA-F0-9]{40}$" }
+        }
+      }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["summary", "decided_at"],
+      "properties": {
+        "summary": { "type": "string", "minLength": 1 },
+        "decided_at": { "type": "string", "format": "date-time" },
+        "conditions": { "type": "array", "items": { "type": "string" } },
+        "next_gate": { "type": ["string", "null"], "enum": ["G1", "G2", "G3", "G4", "G5", null] },
+        "rollback_to": { "type": ["string", "null"], "enum": ["G0", "G1", "G2", "G3", "G4", null] }
+      }
+    },
+    "write_lock": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "allowed_write_paths"],
+      "properties": {
+        "mode": { "enum": ["READ_ONLY", "WRITE_AUTHORIZED", "LOCKED"] },
+        "allowed_write_paths": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "authorization_id": { "type": ["string", "null"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "enum": ["READ_ONLY", "LOCKED"] } }, "required": ["mode"] },
+          "then": { "properties": { "allowed_write_paths": { "maxItems": 0 } } }
+        },
+        {
+          "if": { "properties": { "mode": { "const": "WRITE_AUTHORIZED" } }, "required": ["mode"] },
+          "then": { "properties": { "allowed_write_paths": { "minItems": 1 }, "authorization_id": { "type": "string", "minLength": 1 } }, "required": ["authorization_id"] }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "PASS" } }, "required": ["status"] },
+      "then": { "properties": { "evidence": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "gate_id": { "const": "G4" } }, "required": ["gate_id"] },
+      "then": { "properties": { "reviewer": { "properties": { "role": { "const": "independent_reviewer" } }, "required": ["role"] } }
+    },
+    {
+      "if": { "properties": { "gate_id": { "const": "G5" } }, "required": ["gate_id"] },
+      "then": { "properties": { "reviewer": { "properties": { "role": { "const": "human_approver" } }, "required": ["role"] } }
+    }
+  ]
+}
