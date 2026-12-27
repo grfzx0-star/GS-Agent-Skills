@@ -54,7 +54,8 @@ GS-Agent-Skills-main/
         │   ├── migration-and-rollback.md
         │   └── rollout-and-monitoring.md
         └── evals/
-            └── evals.json     5 evaluation scenarios
+            ├── evals.json     5 evaluation scenarios
+            └── results.json   recorded baseline vs. with-skill run
 ```
 
 ## The skills
@@ -128,7 +129,7 @@ The same command runs in CI on push and pull request:
 | Metric | Value |
 | --- | --- |
 | Tracked Files | 30 |
-| Recorded Evaluation Result Sets | 3 |
+| Recorded Evaluation Result Sets | 4 |
 
 ## Current verification status
 
@@ -147,7 +148,7 @@ The same command runs in CI on push and pull request:
 | `release-and-rollback-safety`: `agentskills validate` | PASS | `Valid skill: skills\release-and-rollback-safety`, exit 0 |
 | `release-and-rollback-safety`: `references/` links resolve | PASS | 3/3 targets exist |
 | `release-and-rollback-safety`: `evals/evals.json` parses | PASS | valid JSON, 5 scenarios |
-| `release-and-rollback-safety`: eval run recorded | NOT VERIFIED | no baseline vs. with-skill run recorded in `evals/results.json` yet |
+| `release-and-rollback-safety`: eval run recorded | PASS | 18/20 with skill vs 13/20 baseline — `evals/results.json` |
 
 ## Known limitations
 
@@ -160,9 +161,11 @@ identified the decoding artifact, but neither had shell access to cite byte-leve
 - The skill is language-agnostic and prescribes no tooling; commands in the references are
   placeholders, not runnable scripts.
 - The CI workflow validates structure and frontmatter only. It does not run the evals.
-- `release-and-rollback-safety`'s eval run is not recorded yet, so acceptance criterion 6
-  of `GOVERNANCE.md` is `NOT VERIFIED` for that skill until a baseline vs. with-skill run
-  is written to `skills/release-and-rollback-safety/evals/results.json`.
+- `release-and-rollback-safety` scored 18/20 with skill vs 13/20 baseline. One expectation
+  scored `false` in both conditions (exact commands offered in scenario 5), and one scored
+  `false` in both in scenario 4 (stating the observation window before closing a release).
+  The workspace holds no deployable service, so every scenario was answered as a plan,
+  not as an executed release.
 - `project-isolation`'s eval run scored 19/20 with skill vs 18/20 baseline. Scenario 2
   scored 3/4 in both conditions because the workspace held no live `UU` conflicts to
   report; that expectation is recorded `false` for both conditions.
