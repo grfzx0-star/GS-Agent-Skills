@@ -208,11 +208,17 @@ Recorded results:
 | v1.0.0 | 25/25 (100%) | 9/12 (75.0%) |
 | v1.1.0 | 25/25 (100%) | 11/12 (91.7%) |
 
-25/25 is in-sample: those scenarios were used to author the triggers. The held-out number
-is the honest measure of how the router behaves on wording it has not seen. v1.1.0 closed
-two held-out cases (`hold-07` via stemming, `hold-10` via slug isolation and `do not
-apply`) and left `hold-12` failing on purpose: the task says "event message schema" where
-the trigger reads "event or message schema".
+25/25 is in-sample: those scenarios were used to author the triggers. The
+`routing-heldout.json` suite is a **previously held-out** set: its test cases were never
+edited and `routing.json` was never tuned against them, but the failures it exposed
+(`hold-07`, `hold-10`, `hold-12`) did inform the v1.1.0 algorithm design. It is therefore
+no longer a clean out-of-sample measure — a fresh, untouched suite is required to claim
+one.
+
+With that qualification, v1.1.0 closed two previously held-out cases (`hold-07` via
+stemming, `hold-10` via slug isolation and `do not apply`) and left `hold-12` failing on
+purpose: the task says "event message schema" where the trigger reads "event or message
+schema".
 
 ## Validation
 
