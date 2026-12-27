@@ -5,7 +5,7 @@
 ![Agent Skills](https://img.shields.io/badge/agent--skills-compatible-purple)
 ![Validate](https://img.shields.io/github/actions/workflow/status/grfzx0-star/GS-Agent-Skills/validate.yml?label=validate)
 ![Evals](https://img.shields.io/badge/evals-25%20scenarios-orange)
-![Tracked Files](https://img.shields.io/badge/tracked%20files-37-lightgrey)
+![Tracked Files](https://img.shields.io/badge/tracked%20files-38-lightgrey)
 ![Platform](https://img.shields.io/badge/platform-language--agnostic-informational)
 
 A collection of Agent Skills. This repository is a *container*: the skill itself lives under
@@ -21,6 +21,8 @@ GS-Agent-Skills-main/
 ├── tools/
 │   ├── build-index.mjs        regenerates index.json from skills/*/SKILL.md
 │   └── eval-viewer.html       offline viewer for evals/results.json
+├── templates/
+│   └── project-AGENTS.md      drop-in AGENTS.md for any other project
 └── skills/
     ├── verification-first-engineering/
     │   ├── SKILL.md           the skill: frontmatter + instructions
@@ -121,6 +123,31 @@ reproduction conditions, recommended resolution. See
 - [`GOVERNANCE.md`](GOVERNANCE.md) — repository scope, the read-only default operating
   mode, the blood research policy, and the acceptance criteria a change must meet before it
   is called complete.
+- [`AGENTS.md`](AGENTS.md) and [`SECURITY.md`](SECURITY.md) — agent instructions for this
+  repository and the vulnerability reporting policy.
+- [`templates/project-AGENTS.md`](templates/project-AGENTS.md) — a short drop-in
+  `AGENTS.md` for other projects: read-only default, scope proof, the five skills by
+  principle range, the five-label report, and the security boundary.
+
+## Using these skills in another project
+
+Two supported wiring options; pick one per machine.
+
+1. **Global link (Claude Code).** Point `~/.claude/skills/` at this repository so every
+   project picks the skills up. On Windows a junction keeps them in sync with `git pull`:
+
+   ```powershell
+   New-Item -ItemType Directory -Force -Path "$HOME\.claude\skills" | Out-Null
+   Get-ChildItem "E:\GS-Agent-Skills-main\skills" -Directory | ForEach-Object {
+       New-Item -ItemType Junction -Path "$HOME\.claude\skills\$($_.Name)" -Target $_.FullName -Force | Out-Null
+   }
+   ```
+
+   On macOS or Linux use `ln -s` instead of a junction.
+
+2. **Per project.** Copy `templates/project-AGENTS.md` to `<project>/AGENTS.md` — the path
+   Codex CLI and most agent harnesses read. It names each skill and when to load it.
+   A project-local `.claude/skills/` is an option when a project needs a pinned copy.
 
 ## Validation
 
@@ -143,7 +170,7 @@ The same command runs in CI on push and pull request:
 
 | Metric | Value |
 | --- | --- |
-| Tracked Files | 37 |
+| Tracked Files | 38 |
 | Recorded Evaluation Result Sets | 5 |
 
 ## Current verification status
