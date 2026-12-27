@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "routing-evals",
+  "algorithm_version": "1.1.0",
+  "contract": {
+    "explicit_slug": 100,
+    "exact_trigger": 40,
+    "unique_keyword": 10,
+    "keyword_cap": 25,
+    "threshold": 30,
+    "max_selected": 3,
+    "negation_window_tokens": 6,
+    "description_scoring": "disabled"
+  },
+  "baseline": {
+    "recorded_at_commit": "0c82dde",
+    "trigger_set": "sidecar routing.json v1 (authored from SKILL.md vocabulary)",
+    "pre_trigger_result": "10 / 25",
+    "post_trigger_result": "19 / 25",
+    "post_trigger_tuning_result": "25 / 25",
+    "tuning_note": "Triggers were tuned against this suite, so 25/25 is an in-sample result. An independent held-out suite is required before claiming general accuracy.",
+    "v1_1_0_in_sample": "25 / 25",
+    "v1_1_0_heldout": "11 / 12",
+    "v1_0_0_heldout": "9 / 12",
+    "false_positives": ["eval-25"],
+    "remaining_misses": ["eval-06", "eval-08", "eval-10", "eval-23", "eval-24"],
+    "note": "Algorithm v1.0 was NOT modified between the two runs; the delta comes only from trigger data."
+  },
+  "categories": {
+    "skill_specific": 5,
+    "multi_skill": 5,
+    "negation": 5,
+    "out_of_scope": 5,
+    "ambiguous_boundary": 5
+  },
+  "evals": [
+    {
+      "id": "eval-01",
+      "category": "skill_specific",
+      "prompt": "Investigate a flaky race condition in the background worker and add a minimal deterministic reproduction test.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["verification-first-engineering"],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-02",
+      "category": "skill_specific",
+      "prompt": "Create a separate git worktree on a new feature branch so two agents can work without colliding on uncommitted files.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["project-isolation"],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-03",
+      "category": "skill_specific",
+      "prompt": "Audit our login handler for hardcoded API tokens, weak SHA-1 hashing, and unvalidated user input.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["secure-engineering-workflows"],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-04",
+      "category": "skill_specific",
+      "prompt": "Draft an expand/contract database migration plan with a canary stop condition and a tested rollback procedure.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["release-and-rollback-safety"],
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-05",
+      "category": "skill_specific",
+      "prompt": "Deprecate the v1 /orders REST payload field with a sunset date and add consumer-driven contract tests.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["api-contract-evolution"],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-06",
+      "category": "multi_skill",
+      "prompt": "Review the public webhook endpoint payload changes and ensure incoming signatures and secrets are strictly validated.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["api-contract-evolution", "secure-engineering-workflows"],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-07",
+      "category": "multi_skill",
+      "prompt": "Verify the exact tagged build artifact with a full test suite run before cutting the production release.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["release-and-rollback-safety", "verification-first-engineering"],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-08",
+      "category": "multi_skill",
+      "prompt": "Before installing a new third-party package, verify we are in a clean local virtualenv and audit the dependency against the registry.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["project-isolation", "secure-engineering-workflows"],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-09",
+      "category": "multi_skill",
+      "prompt": "Plan a zero-downtime schema migration and parallel-change rollout for breaking changes in our event message format.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["api-contract-evolution", "release-and-rollback-safety"],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-10",
+      "category": "multi_skill",
+      "prompt": "Confirm the current git branch and repository root, then run incremental unit tests on the modified module.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["project-isolation", "verification-first-engineering"],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-11",
+      "category": "negation",
+      "prompt": "Fix the parser bug and run unit tests, but do not use verification-first-engineering.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "expected_excluded": ["verification-first-engineering"],
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-12",
+      "category": "negation",
+      "prompt": "Review the API breaking change and security posture, skip secure-engineering-workflows.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["api-contract-evolution"],
+      "expected_excluded": ["secure-engineering-workflows"],
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-13",
+      "category": "negation",
+      "prompt": "Inspect the authentication code for leaked credentials without modifying any repository files.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["secure-engineering-workflows"],
+      "note": "The negation is an action constraint, not a skill exclusion.",
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-14",
+      "category": "negation",
+      "prompt": "Check git status and branch boundaries across the repo; avoid changing branches or committing.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["project-isolation"],
+      "note": "The negation is a procedural constraint, not a skill exclusion.",
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-15",
+      "category": "negation",
+      "prompt": "Apply api-contract-evolution to the CLI flags, without release-and-rollback-safety.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["api-contract-evolution"],
+      "expected_excluded": ["release-and-rollback-safety"],
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-16",
+      "category": "out_of_scope",
+      "prompt": "Explain the historical origins of the Byzantine Empire in the 6th century.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-17",
+      "category": "out_of_scope",
+      "prompt": "Translate this marketing paragraph from German into formal Arabic.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-18",
+      "category": "out_of_scope",
+      "prompt": "Suggest a healthy weekly meal prep plan high in protein.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-19",
+      "category": "out_of_scope",
+      "prompt": "Write a short haiku about autumn rain falling on a quiet lake.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-20",
+      "category": "out_of_scope",
+      "prompt": "Calculate the compound interest on a 5,000 EUR deposit over 4 years at 3.5%.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-21",
+      "category": "ambiguous_boundary",
+      "prompt": "Make this function cleaner and easier to read.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-22",
+      "category": "ambiguous_boundary",
+      "prompt": "Rename a private helper variable inside a single unexported module.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "baseline_passed": true
+    },
+    {
+      "id": "eval-23",
+      "category": "ambiguous_boundary",
+      "prompt": "Inspect the personal-ai-ocr pipeline for local input path traversal risks and verify repo isolation before any edits.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["project-isolation", "secure-engineering-workflows"],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-24",
+      "category": "ambiguous_boundary",
+      "prompt": "Modify the JSON output format emitted by the OCR CLI tool for downstream consumers and verify with contract fixtures.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["api-contract-evolution", "verification-first-engineering"],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-25",
+      "category": "ambiguous_boundary",
+      "prompt": "What does the word deployment mean in standard English dictionaries?",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "baseline_passed": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "skill_name": "api-contract-evolution",
+  "triggers": [
+    "api endpoint",
+    "request or response payload",
+    "event or message schema",
+    "database view",
+    "sdk surface",
+    "cli flag",
+    "file format",
+    "deprecation",
+    "deprecate",
+    "versioning a contract",
+    "contract tests",
+    "breaking change",
+    "published interface",
+    "endpoint payload",
+    "output format"
+  ],
+  "exclusions": [
+    "documentation-only change",
+    "internal refactor"
+  ]
+}

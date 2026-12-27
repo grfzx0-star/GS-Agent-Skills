@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "skill_name": "secure-engineering-workflows",
+  "triggers": [
+    "handling secrets",
+    "secrets",
+    "credentials",
+    "api tokens",
+    "user input",
+    "untrusted input",
+    "authentication",
+    "sensitive data",
+    "network services",
+    "clipboard",
+    "saved-state",
+    "dependencies",
+    "build configuration",
+    "security audit",
+    "input validation",
+    "dependency",
+    "path traversal"
+  ],
+  "exclusions": [
+    "documentation-only change",
+    "general knowledge question"
+  ]
+}

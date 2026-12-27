@@ -51,6 +51,15 @@ Load and follow the relevant skill before performing matching work:
 Use the instructions and references in each skill as the detailed source of practice.
 Do not duplicate their full procedures here.
 
+This repository also ships a deterministic local router:
+
+- `node tools/resolve-skills.mjs --text "<task>"` suggests which skills apply. It is
+  advisory only: a suggestion is never authorization, and the router never edits files.
+- Routing metadata lives in `skills/<name>/routing.json`, never in `SKILL.md`. Do not add
+  custom top-level frontmatter fields; the Agent Skills validator rejects them.
+- `node tools/build-index.mjs --check` must exit 0 before committing a change that touches
+  a skill or routing metadata.
+
 ## 4. Engineering and Review Requirements
 
 - Base claims on the actual repository state and relevant changed code.
@@ -88,6 +97,8 @@ resolution.
 
 - Keep documentation consistent with the implementation and observed evidence.
 - Preserve the Agent Skills directory/name/frontmatter contract.
+- Keep `evals/routing-evals.json` and `evals/routing-heldout.json` separate: the held-out
+  suite is a measurement, so never edit `routing.json` to make a held-out case pass.
 - Do not edit generated files manually when the repository provides a generator.
 - Do not claim CI, validation, or evaluation success without current evidence.
 - Keep changes narrowly scoped to the user's authorized request.

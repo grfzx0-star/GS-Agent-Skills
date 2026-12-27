@@ -36,3 +36,14 @@ jobs:
             echo "checking $f"
             node -e "const d=require('./$f');if(!d.skill_name||!Array.isArray(d.evals))process.exit(1);console.log('ok',d.skill_name,d.evals.length,'scenarios')"
           done
+
+      - name: Check routing metadata and index sync
+        run: |
+          set -euo pipefail
+          # Fails closed on a malformed skills/*/routing.json and on index drift.
+          node tools/build-index.mjs --check
+
+      - name: Run routing evals
+        run: |
+          set -euo pipefail
+          node tools/eval-router.mjs

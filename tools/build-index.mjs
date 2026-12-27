@@ -1,12 +1,22 @@
 #!/usr/bin/env node
-// Regenerates index.json from skills/*/SKILL.md frontmatter.
-// Usage: node tools/build-index.mjs
-import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
+// Regenerates index.json from skills/*/SKILL.md frontmatter and skills/*/routing.json.
+// Usage: node tools/build-index.mjs [--check]
+import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative, posix } from "node:path";
 
 const REPO = "grfzx0-star/GS-Agent-Skills";
 const BRANCH = "main";
 const skillsDir = "skills";
+const CHECK = process.argv.includes("--check");
+
+const ROUTING_ALLOWED = ["schema_version", "skill_name", "triggers", "exclusions"];
+const ROUTING_REQUIRED = ["schema_version", "skill_name", "triggers", "exclusions"];
+const ROUTING_SCHEMA_VERSION = "1.0.0";
+
+function fail(message) {
+  console.error(`ERROR: ${message}`);
+  process.exit(1);
+}
 
 function frontmatter(md) {
   const m = md.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -29,16 +39,87 @@ function walk(dir, base) {
   return out.sort();
 }
 
+// Fail-closed validation of skills/<slug>/routing.json (Routing Schema v1.0.0).
+// A missing file is NOT fatal: routing metadata stays empty and no triggers are invented.
+function readRouting(root, slug) {
+  const p = join(root, "routing.json");
+  if (!existsSync(p)) {
+    console.warn(`WARN: ${slug}: routing.json missing — triggers and exclusions stay empty`);
+    return { triggers: [], exclusions: [] };
+  }
+
+  let raw;
+  try {
+    raw = readFileSync(p, "utf8");
+  } catch (e) {
+    fail(`${slug}: cannot read routing.json: ${e.message}`);
+  }
+
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch (e) {
+    fail(`${slug}: invalid JSON in routing.json: ${e.message}`);
+  }
+
+  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+    fail(`${slug}: routing.json must contain a JSON object`);
+  }
+
+  for (const key of Object.keys(data)) {
+    if (!ROUTING_ALLOWED.includes(key)) fail(`${slug}: unknown field "${key}" in routing.json`);
+  }
+  for (const key of ROUTING_REQUIRED) {
+    if (!(key in data)) fail(`${slug}: missing required field "${key}" in routing.json`);
+  }
+  if (data.schema_version !== ROUTING_SCHEMA_VERSION) {
+    fail(`${slug}: schema_version must be "${ROUTING_SCHEMA_VERSION}", got "${data.schema_version}"`);
+  }
+  if (data.skill_name !== slug) {
+    fail(`${slug}: skill_name "${data.skill_name}" does not match directory name "${slug}"`);
+  }
+
+  const cleaned = {};
+  for (const field of ["triggers", "exclusions"]) {
+    const arr = data[field];
+    if (!Array.isArray(arr)) fail(`${slug}: "${field}" must be an array`);
+    const seen = new Set();
+    const trimmed = [];
+    for (const value of arr) {
+      if (typeof value !== "string" || value.trim() === "") {
+        fail(`${slug}: "${field}" must contain non-empty strings`);
+      }
+      const key = value.trim().toLowerCase();
+      if (seen.has(key)) fail(`${slug}: duplicate entry "${value}" in "${field}"`);
+      seen.add(key);
+      trimmed.push(value.trim());
+    }
+    cleaned[field] = trimmed;
+  }
+
+  for (const trigger of cleaned.triggers) {
+    const key = trigger.toLowerCase();
+    if (cleaned.exclusions.some((e) => e.toLowerCase() === key)) {
+      fail(`${slug}: "${trigger}" appears in both triggers and exclusions`);
+    }
+  }
+
+  return { triggers: cleaned.triggers, exclusions: cleaned.exclusions };
+}
+
 const skills = readdirSync(skillsDir)
   .filter((d) => statSync(join(skillsDir, d)).isDirectory())
   .map((dir) => {
     const root = join(skillsDir, dir);
     const fm = frontmatter(readFileSync(join(root, "SKILL.md"), "utf8"));
+    const routing = readRouting(root, dir);
     return {
       name: fm.name || dir,
       description: fm.description || "",
       entrypoint: `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${skillsDir}/${dir}/SKILL.md`,
       files: walk(root, root),
+      triggers: routing.triggers,
+      exclusions: routing.exclusions,
     };
   })
   .sort((a, b) => a.name.localeCompare(b.name));
@@ -48,5 +129,17 @@ const index = {
   skills,
 };
 
-writeFileSync("index.json", JSON.stringify(index, null, 2) + "\n");
-console.log(`wrote index.json: ${skills.length} skill(s)`);
+const expected = JSON.stringify(index, null, 2) + "\n";
+
+if (CHECK) {
+  if (!existsSync("index.json")) fail("index.json is missing; run: node tools/build-index.mjs");
+  const actual = readFileSync("index.json", "utf8");
+  if (actual !== expected) {
+    console.error("DRIFT: index.json does not match generated output. Run: node tools/build-index.mjs");
+    process.exit(1);
+  }
+  console.log(`index.json is up to date: ${skills.length} skill(s)`);
+} else {
+  writeFileSync("index.json", expected);
+  console.log(`wrote index.json: ${skills.length} skill(s)`);
+}

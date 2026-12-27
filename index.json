@@ -11,7 +11,29 @@
         "evals/results.json",
         "references/contract-testing.md",
         "references/contracts-and-breaking-changes.md",
-        "references/deprecation-and-versioning.md"
+        "references/deprecation-and-versioning.md",
+        "routing.json"
+      ],
+      "triggers": [
+        "api endpoint",
+        "request or response payload",
+        "event or message schema",
+        "database view",
+        "sdk surface",
+        "cli flag",
+        "file format",
+        "deprecation",
+        "deprecate",
+        "versioning a contract",
+        "contract tests",
+        "breaking change",
+        "published interface",
+        "endpoint payload",
+        "output format"
+      ],
+      "exclusions": [
+        "documentation-only change",
+        "internal refactor"
       ]
     },
     {
@@ -23,7 +45,30 @@
         "evals/evals.json",
         "evals/results.json",
         "references/workspace-boundaries.md",
-        "references/worktree-and-branch-hygiene.md"
+        "references/worktree-and-branch-hygiene.md",
+        "routing.json"
+      ],
+      "triggers": [
+        "switching branches",
+        "switch branch",
+        "staging or committing",
+        "commit the changes",
+        "git push",
+        "pull request",
+        "installing dependencies",
+        "parallel agents",
+        "worktree",
+        "repository boundaries",
+        "repository root",
+        "git status",
+        "git rev-parse",
+        "repo isolation",
+        "virtualenv",
+        "installing a package"
+      ],
+      "exclusions": [
+        "read-only inspection",
+        "documentation-only change"
       ]
     },
     {
@@ -36,7 +81,26 @@
         "evals/results.json",
         "references/migration-and-rollback.md",
         "references/pre-release-checklist.md",
-        "references/rollout-and-monitoring.md"
+        "references/rollout-and-monitoring.md",
+        "routing.json"
+      ],
+      "triggers": [
+        "publishing a package",
+        "database migration",
+        "schema migration",
+        "expand/contract",
+        "shared environment",
+        "version tag",
+        "rollback plan",
+        "rollback",
+        "canary",
+        "stop condition",
+        "production release",
+        "artifact"
+      ],
+      "exclusions": [
+        "documentation-only change",
+        "general knowledge question"
       ]
     },
     {
@@ -48,7 +112,31 @@
         "evals/evals.json",
         "evals/results.json",
         "references/dependency-and-build-hardening.md",
-        "references/secrets-and-data-hygiene.md"
+        "references/secrets-and-data-hygiene.md",
+        "routing.json"
+      ],
+      "triggers": [
+        "handling secrets",
+        "secrets",
+        "credentials",
+        "api tokens",
+        "user input",
+        "untrusted input",
+        "authentication",
+        "sensitive data",
+        "network services",
+        "clipboard",
+        "saved-state",
+        "dependencies",
+        "build configuration",
+        "security audit",
+        "input validation",
+        "dependency",
+        "path traversal"
+      ],
+      "exclusions": [
+        "documentation-only change",
+        "general knowledge question"
       ]
     },
     {
@@ -61,7 +149,30 @@
         "evals/results.json",
         "references/diagnostics-standard.md",
         "references/testing-strategy.md",
-        "references/verification-patterns.md"
+        "references/verification-patterns.md",
+        "routing.json"
+      ],
+      "triggers": [
+        "writing code",
+        "fixing bugs",
+        "fix a bug",
+        "refactoring",
+        "reviewing a diff",
+        "code review",
+        "validating a change",
+        "deterministic test",
+        "run the tests",
+        "test suite",
+        "flaky",
+        "reproduction test",
+        "verification",
+        "structured diagnostics",
+        "unit tests",
+        "contract fixtures"
+      ],
+      "exclusions": [
+        "documentation-only change",
+        "general knowledge question"
       ]
     }
   ]
