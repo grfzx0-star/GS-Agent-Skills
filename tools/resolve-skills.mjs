@@ -5,7 +5,7 @@
 //   node tools/resolve-skills.mjs --text "..." [--json] [--explain] [--index index.json]
 import { readFileSync } from "node:fs";
 
-const ALGORITHM_VERSION = "1.1.0";
+const ALGORITHM_VERSION = "1.2.0";
 
 const WEIGHTS = {
   explicit_slug: 100,
@@ -53,11 +53,11 @@ const STEM_EXCEPTIONS = new Map([
 
 // Bounded morphological normalization: only words of length >= 5, so short
 // tokens (test, diff, slug, pin) are never eroded.
+// v1.2.0: the trailing-e strip is applied to the exception target too, so
+// "migrate" and "migration" land on the same root ("migrat").
 function stem(word) {
   if (word.length < 5) return word;
-  const exception = STEM_EXCEPTIONS.get(word);
-  if (exception) return exception;
-  let w = word.replace(/(ing|ies|ed|es|s)$/, "");
+  let w = STEM_EXCEPTIONS.get(word) ?? word.replace(/(ing|ies|ed|es|s)$/, "");
   if (w.endsWith("e") && w.length > 3) w = w.slice(0, -1);
   return w.length >= 3 ? w : word;
 }
@@ -74,8 +74,14 @@ function tokens(text) {
   return normalize(text).split(" ").filter(Boolean);
 }
 
+// v1.2.0: hyphens separate words for matching ("path-traversal" -> path,
+// traversal) while the raw token list still keeps the skill slug intact.
+function matchTokens(text) {
+  return normalize(text).replace(/-/g, " ").split(" ").filter(Boolean);
+}
+
 function stemmedTokens(text) {
-  return tokens(text).map(stem);
+  return matchTokens(text).map(stem);
 }
 
 function splitClauses(text) {
@@ -88,7 +94,7 @@ function splitClauses(text) {
 function keywordsOf(triggers) {
   const out = new Set();
   for (const trigger of triggers) {
-    for (const word of tokens(trigger)) {
+    for (const word of matchTokens(trigger)) {
       if (word.length >= 3 && !STOPWORDS.has(word)) out.add(word);
     }
   }
@@ -119,10 +125,16 @@ function negatedSkills(text, skills) {
   const excluded = new Map();
   for (const clause of splitClauses(text)) {
     for (const cue of NEGATION_CUES) {
-      let index = clause.indexOf(cue);
-      while (index !== -1) {
+      // v1.2.0: cues match on token boundaries, so "avoid" no longer fires
+      // inside words such as "unavoidable".
+      const pattern = new RegExp(
+        `(^|[^a-z0-9])${cue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=[^a-z0-9]|$)`,
+        "g"
+      );
+      let match;
+      while ((match = pattern.exec(clause)) !== null) {
         const after = clause
-          .slice(index + cue.length)
+          .slice(match.index + match[0].length)
           .trim()
           .split(" ")
           .filter(Boolean);
@@ -146,7 +158,6 @@ function negatedSkills(text, skills) {
             }
           }
         }
-        index = clause.indexOf(cue, index + 1);
       }
     }
   }
@@ -172,7 +183,10 @@ function scoreSkill(skill, tokenList, stemSet) {
   const scopedTokens = slugHit
     ? [...tokenList.slice(0, slugIndex), ...tokenList.slice(slugIndex + slugTokens.length)]
     : tokenList;
-  const scopedStems = scopedTokens.map(stem);
+  const scopedStems = scopedTokens
+    .flatMap((t) => t.replace(/-/g, " ").split(" "))
+    .filter(Boolean)
+    .map(stem);
 
   const triggerHits = triggers.filter((t) => containsPhrase(scopedStems, t));
   for (const hit of triggerHits) {

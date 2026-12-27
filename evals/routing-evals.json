@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "suite": "routing-evals",
-  "algorithm_version": "1.1.0",
+  "algorithm_version": "1.2.0",
   "contract": {
     "explicit_slug": 100,
     "exact_trigger": 40,
