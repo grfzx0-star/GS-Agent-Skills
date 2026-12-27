@@ -21,10 +21,14 @@ Do not install from unverified URLs, tarballs, forks, or paste arbitrary install
 
 | Ecosystem | Local install | Avoid |
 | --- | --- | --- |
-| Node | `npm install --save-dev <pkg>` / lockfile | `npm install -g` |
+| Node | `npm install <pkg>` for runtime deps, `npm install --save-dev <pkg>` for build/test deps; lockfile | `npm install -g` |
 | Python | `python -m venv .venv` then `pip install <pkg>` | system `pip install` |
 | Gradle | version catalog + wrapper (`./gradlew`) | ad-hoc scripts |
 | Go | `go get <module>@<version>` with `go.sum` | unpinned `latest` |
+
+Add a package to `dependencies` when application code imports it, and to `devDependencies`
+only when it is used solely by build, lint, or test tooling: `--save-dev` is omitted from
+production installs, so a runtime package placed there will be missing at deploy time.
 
 Global installs require explicit approval and a reason a local install is insufficient.
 
@@ -46,10 +50,15 @@ root cause.
 
 ```bash
 # dependency inventory (adapt to the ecosystem)
-npm audit --omit=dev            # Node
+npm audit                       # Node: full tree, including dev dependencies
+npm audit --omit=dev            # Node: production-only view, optional add-on
 pip-audit                       # Python
 ./gradlew dependencies          # Gradle
 ```
+
+Run the full `npm audit`: `--omit=dev` skips build and test dependencies, so a vulnerable
+dev dependency would pass unreported. Quote both views when a production-only figure
+matters.
 
 Quote the output. A finding that cannot be checked in this environment is `NOT VERIFIED`,
 not `PASS`.
