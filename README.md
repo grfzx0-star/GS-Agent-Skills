@@ -125,9 +125,10 @@ reproduction conditions, recommended resolution. See
   is called complete.
 - [`AGENTS.md`](AGENTS.md) and [`SECURITY.md`](SECURITY.md) — agent instructions for this
   repository and the vulnerability reporting policy.
-- [`templates/project-AGENTS.md`](templates/project-AGENTS.md) — a short drop-in
-  `AGENTS.md` for other projects: read-only default, scope proof, the five skills by
-  principle range, the five-label report, and the security boundary.
+- [`templates/project-AGENTS.md`](templates/project-AGENTS.md) — a bilingual (English rules,
+  Arabic explanations) drop-in `AGENTS.md` for other projects: scope proof, read-only
+  default, the five skills by principle range, the security boundary, and the five-label
+  report.
 
 ## Using these skills in another project
 
