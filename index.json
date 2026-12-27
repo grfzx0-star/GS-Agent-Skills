@@ -8,6 +8,7 @@
       "files": [
         "SKILL.md",
         "evals/evals.json",
+        "evals/results.json",
         "references/contract-testing.md",
         "references/contracts-and-breaking-changes.md",
         "references/deprecation-and-versioning.md"
