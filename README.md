@@ -1,11 +1,11 @@
 # GS-Agent-Skills
 
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Skills](https://img.shields.io/badge/skills-4-blue)
+![Skills](https://img.shields.io/badge/skills-5-blue)
 ![Agent Skills](https://img.shields.io/badge/agent--skills-compatible-purple)
 ![Validate](https://img.shields.io/github/actions/workflow/status/grfzx0-star/GS-Agent-Skills/validate.yml?label=validate)
-![Evals](https://img.shields.io/badge/evals-20%20scenarios-orange)
-![Tracked Files](https://img.shields.io/badge/tracked%20files-31-lightgrey)
+![Evals](https://img.shields.io/badge/evals-25%20scenarios-orange)
+![Tracked Files](https://img.shields.io/badge/tracked%20files-37-lightgrey)
 ![Platform](https://img.shields.io/badge/platform-language--agnostic-informational)
 
 A collection of Agent Skills. This repository is a *container*: the skill itself lives under
@@ -47,12 +47,21 @@ GS-Agent-Skills-main/
     │   └── evals/
     │       ├── evals.json     5 evaluation scenarios
     │       └── results.json   recorded baseline vs. with-skill run
-    └── release-and-rollback-safety/
+    ├── release-and-rollback-safety/
+    │   ├── SKILL.md           the skill: frontmatter + instructions
+    │   ├── references/
+    │   │   ├── pre-release-checklist.md
+    │   │   ├── migration-and-rollback.md
+    │   │   └── rollout-and-monitoring.md
+    │   └── evals/
+    │       ├── evals.json     5 evaluation scenarios
+    │       └── results.json   recorded baseline vs. with-skill run
+    └── api-contract-evolution/
         ├── SKILL.md           the skill: frontmatter + instructions
         ├── references/
-        │   ├── pre-release-checklist.md
-        │   ├── migration-and-rollback.md
-        │   └── rollout-and-monitoring.md
+        │   ├── contracts-and-breaking-changes.md
+        │   ├── deprecation-and-versioning.md
+        │   └── contract-testing.md
         └── evals/
             ├── evals.json     5 evaluation scenarios
             └── results.json   recorded baseline vs. with-skill run
@@ -81,6 +90,11 @@ or build hardening to make a build pass. It adds P-015 through P-019.
 the exact artifact being shipped, keep migrations expand/contract and reversible, write the
 rollback plan before deploying, pin artifacts and configuration, and roll out in stages
 with a numeric stop condition. It adds P-020 through P-024 and keeps the read-only default.
+
+**api-contract-evolution** changes published interfaces without breaking consumers: classify
+each change as additive or breaking before editing, keep old and new shapes coexisting while
+consumers migrate, deprecate with a dated window gated on measured usage, and test the
+contract from the consumer side in CI. It adds P-025 through P-029.
 
 Non-skill policies live in [`AGENTS.md`](AGENTS.md) (agent instructions) and
 [`SECURITY.md`](SECURITY.md) (vulnerability reporting).
@@ -116,6 +130,7 @@ uvx --from skills-ref agentskills validate skills/verification-first-engineering
 uvx --from skills-ref agentskills validate skills/project-isolation
 uvx --from skills-ref agentskills validate skills/secure-engineering-workflows
 uvx --from skills-ref agentskills validate skills/release-and-rollback-safety
+uvx --from skills-ref agentskills validate skills/api-contract-evolution
 
 # Regenerate index.json after adding or editing a skill
 node tools/build-index.mjs
@@ -128,8 +143,8 @@ The same command runs in CI on push and pull request:
 
 | Metric | Value |
 | --- | --- |
-| Tracked Files | 31 |
-| Recorded Evaluation Result Sets | 4 |
+| Tracked Files | 37 |
+| Recorded Evaluation Result Sets | 5 |
 
 ## Current verification status
 
@@ -149,8 +164,17 @@ The same command runs in CI on push and pull request:
 | `release-and-rollback-safety`: `references/` links resolve | PASS | 3/3 targets exist |
 | `release-and-rollback-safety`: `evals/evals.json` parses | PASS | valid JSON, 5 scenarios |
 | `release-and-rollback-safety`: eval run recorded | PASS | 18/20 with skill vs 13/20 baseline — `evals/results.json` |
+| `api-contract-evolution`: `agentskills validate` | PASS | `Valid skill: skills\api-contract-evolution`, exit 0 |
+| `api-contract-evolution`: `references/` links resolve | PASS | 3/3 targets exist |
+| `api-contract-evolution`: `evals/evals.json` parses | PASS | valid JSON, 5 scenarios |
+| `api-contract-evolution`: eval run recorded | PASS | 19/20 with skill vs 14/20 baseline — `evals/results.json` |
 
 ## Known limitations
+
+- `api-contract-evolution` scored 19/20 with skill vs 14/20 baseline. One expectation
+  scored `false` with the skill in scenario 2 (naming unknown-field tolerance) and three in
+  the baseline (fixture/version paths in scenarios 2 and 4, measured usage in scenario 1).
+  The workspace holds no API service, so every scenario was answered as a plan or refusal.
 
 - The eval results in `evals/results.json` are a single run of 5 scenarios judged by reading
 the transcripts, not an automated grader. Scenarios 1 and 2 could not exercise their
