@@ -70,7 +70,7 @@
     },
     "write_lock": {
       "type": "object", "additionalProperties": false,
-      "required": ["mode", "allowed_write_paths"],
+      "required": ["mode", "allowed_write_paths", "authorization_id"],
       "properties": {
         "mode": { "enum": ["READ_ONLY", "WRITE_AUTHORIZED", "LOCKED"] },
         "allowed_write_paths": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
@@ -79,7 +79,7 @@
       "allOf": [
         {
           "if": { "properties": { "mode": { "enum": ["READ_ONLY", "LOCKED"] } }, "required": ["mode"] },
-          "then": { "properties": { "allowed_write_paths": { "maxItems": 0 } } }
+          "then": { "properties": { "allowed_write_paths": { "maxItems": 0 }, "authorization_id": { "type": "null" } } }
         },
         {
           "if": { "properties": { "mode": { "const": "WRITE_AUTHORIZED" } }, "required": ["mode"] },
@@ -95,11 +95,11 @@
     },
     {
       "if": { "properties": { "gate_id": { "const": "G4" } }, "required": ["gate_id"] },
-      "then": { "properties": { "reviewer": { "properties": { "role": { "const": "independent_reviewer" } }, "required": ["role"] } }
+      "then": { "properties": { "reviewer": { "properties": { "role": { "const": "independent_reviewer" } }, "required": ["role"] } } }
     },
     {
       "if": { "properties": { "gate_id": { "const": "G5" } }, "required": ["gate_id"] },
-      "then": { "properties": { "reviewer": { "properties": { "role": { "const": "human_approver" } }, "required": ["role"] } }
+      "then": { "properties": { "reviewer": { "properties": { "role": { "const": "human_approver" } }, "required": ["role"] } } }
     }
   ]
 }
