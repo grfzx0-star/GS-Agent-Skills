@@ -87,8 +87,10 @@ See [references/dependency-and-build-hardening.md](references/dependency-and-bui
 
 - Default operating mode is read-only: inspection, analysis, and plans are permitted
   without asking.
-- Creating or editing files, installing dependencies, Git operations, and releases require
-  explicit approval; approval for one action does not cover another.
+- Creating or editing files, installing dependencies, mutating Git operations (staging,
+  commits, branches, pushes, PR changes, deletions), and releases require explicit
+  approval; approval for one action does not cover another. Read-only Git inspection
+  (`status`, `diff`, `log`, `show`, `rev-parse`) stays permitted.
 - Security testing against systems you do not own requires explicit written authorization
   and a defined scope; default to local fixtures, mocks, or sandboxes.
 - Never weaken controls in shared environments to make a test pass; document any local-only

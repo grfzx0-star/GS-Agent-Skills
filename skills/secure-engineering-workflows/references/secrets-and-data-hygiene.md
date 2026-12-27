@@ -51,9 +51,15 @@ Never provide a hardcoded fallback secret; fail with a clear configuration error
 ## 5. Pre-commit checks
 
 ```bash
+# list staged files
 git diff --cached --name-only
-git diff --cached | grep -inE "(api[_-]?key|secret|password|token|private key)" || true
+# report only the file names that contain a credential-like pattern
+git diff --cached --name-only | xargs -r grep -lIE "(api[_-]?key|secret|password|token|private key)" || true
 ```
+
+Report matches by file path (and line number via `grep -nI ... | cut -d: -f1,2`) only.
+Never print the matching line itself: a plain `grep` over a staged diff echoes the real
+credential into the terminal, the agent transcript, and any log that captures it.
 
 Ensure `.env`, `*.pem`, `*.key`, keystores, and credential stores are in `.gitignore`.
 
