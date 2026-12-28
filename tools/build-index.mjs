@@ -131,10 +131,14 @@ const index = {
 
 const expected = JSON.stringify(index, null, 2) + "\n";
 
+// Git checkouts on Windows may rewrite LF as CRLF (core.autocrlf). Compare on
+// normalised newlines so the drift gate reports real drift, not a line-ending split.
+const normaliseEol = (text) => text.replace(/\r\n/g, "\n");
+
 if (CHECK) {
   if (!existsSync("index.json")) fail("index.json is missing; run: node tools/build-index.mjs");
   const actual = readFileSync("index.json", "utf8");
-  if (actual !== expected) {
+  if (normaliseEol(actual) !== normaliseEol(expected)) {
     console.error("DRIFT: index.json does not match generated output. Run: node tools/build-index.mjs");
     process.exit(1);
   }

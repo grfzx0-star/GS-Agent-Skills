@@ -173,7 +173,7 @@ Agent Skills frontmatter contract stay untouched:
 }
 ```
 
-Scoring (Matching Contract v1.1.0): explicit slug +100, exact trigger +40, unique keyword
+Scoring (Matching Contract v1.2.0): explicit slug +100, exact trigger +40, unique keyword
 +10 capped at 25, threshold 30, at most 3 skills, ties broken by trigger count then slug.
 A negation cue (`do not use`, `do not apply`, `do not load`, `never use`, `never apply`,
 `avoid`, `skip`, `without`, `exclude`) excludes a skill whose slug or exclusion phrase
@@ -181,6 +181,17 @@ appears within 6 tokens in the same clause. The `description` field is never sco
 `build-index.mjs` fails closed on a malformed `routing.json` (wrong schema version,
 unknown field, duplicate or empty value, or a phrase present in both `triggers` and
 `exclusions`).
+
+v1.2.0 (review follow-up) changed four things, again in the tools only:
+
+- hyphens separate words for matching, so `path-traversal` matches a `path traversal`
+  trigger, while the skill slug still matches as one token
+- the trailing-e strip now also applies to the exception table, so `migrate` and
+  `migration` land on the same root
+- negation cues match on token boundaries, so `avoid` no longer fires inside
+  `unavoidable`
+- `build-index.mjs --check` compares normalised line endings, so a Windows checkout with
+  CRLF no longer reports false drift
 
 v1.1.0 changed three things in `tools/resolve-skills.mjs` only, leaving routing data and
 both eval suites untouched:
@@ -207,6 +218,7 @@ Recorded results:
 | No routing data | 10/25 | — |
 | v1.0.0 | 25/25 (100%) | 9/12 (75.0%) |
 | v1.1.0 | 25/25 (100%) | 11/12 (91.7%) |
+| v1.2.0 | 25/25 (100%) | 11/12 (91.7%) |
 
 25/25 is in-sample: those scenarios were used to author the triggers. The
 `routing-heldout.json` suite is a **previously held-out** set: its test cases were never

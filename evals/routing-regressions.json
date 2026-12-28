@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "routing-regressions",
+  "algorithm_version": "1.2.0",
+  "note": "Regression cases for the three P2 findings from the PR #14 review. Each case maps to one finding.",
+  "evals": [
+    {
+      "id": "reg-01",
+      "category": "hyphen_normalization",
+      "finding": "P2 — hyphenated triggers: path-traversal must match path traversal",
+      "prompt": "Check for path-traversal issues in the uploader",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["secure-engineering-workflows"]
+    },
+    {
+      "id": "reg-02",
+      "category": "stem_alignment",
+      "finding": "P2 — verb/noun stems: migrate must match migration",
+      "prompt": "Run the database migrate step before releasing",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["release-and-rollback-safety"]
+    },
+    {
+      "id": "reg-03",
+      "category": "stem_alignment",
+      "finding": "P2 — verb/noun stems: validate must match validation",
+      "prompt": "Add input validate before saving the record",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["secure-engineering-workflows"]
+    },
+    {
+      "id": "reg-04",
+      "category": "negation_boundaries",
+      "finding": "P2 — negation cue boundaries: avoid must not fire inside unavoidable",
+      "prompt": "This delay is unavoidable, do the code review",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["verification-first-engineering"],
+      "expected_excluded": []
+    },
+    {
+      "id": "reg-05",
+      "category": "negation_boundaries",
+      "finding": "P2 — negation still works on a whole-word cue",
+      "prompt": "avoid using release-and-rollback-safety",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "expected_excluded": ["release-and-rollback-safety"]
+    },
+    {
+      "id": "reg-06",
+      "category": "slug_integrity",
+      "finding": "Hyphen splitting must not break skill slug detection",
+      "prompt": "Apply api-contract-evolution to the CLI flags",
+      "expected_decision": "SUGGEST",
+      "expected_selected": ["api-contract-evolution"]
+    },
+    {
+      "id": "reg-07",
+      "category": "procedural_constraint",
+      "finding": "Procedural constraint must not be read as skill negation",
+      "prompt": "Review the diff without changing files",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "expected_excluded": []
+    }
+  ]
+}
