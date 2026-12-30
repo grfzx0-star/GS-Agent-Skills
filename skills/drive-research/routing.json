@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "skill_name": "drive-research",
+  "triggers": [
+    "google drive",
+    "google docs",
+    "google sheets",
+    "drive folder",
+    "drive file",
+    "external document",
+    "document evidence",
+    "cite a document",
+    "oauth scope",
+    "readonly connector",
+    "drive research"
+  ],
+  "exclusions": [
+    "local file search",
+    "write a document to drive",
+    "upload to drive",
+    "general knowledge question"
+  ]
+}
