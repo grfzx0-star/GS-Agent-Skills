@@ -1,5 +1,7 @@
 # GS-Agent-Skills
 
+![Project identity](assets/repository-identity.svg)
+
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Skills](https://img.shields.io/badge/skills-5-blue)
 ![Agent Skills](https://img.shields.io/badge/agent--skills-compatible-purple)
