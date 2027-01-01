@@ -3,11 +3,11 @@
 ![Project identity](assets/repository-identity.svg)
 
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Skills](https://img.shields.io/badge/skills-5-blue)
+![Skills](https://img.shields.io/badge/skills-6-blue)
 ![Agent Skills](https://img.shields.io/badge/agent--skills-compatible-purple)
 ![Validate](https://img.shields.io/github/actions/workflow/status/grfzx0-star/GS-Agent-Skills/validate.yml?label=validate)
 ![Evals](https://img.shields.io/badge/evals-25%20scenarios-orange)
-![Tracked Files](https://img.shields.io/badge/tracked%20files-38-lightgrey)
+![Tracked Files](https://img.shields.io/badge/tracked%20files-43-lightgrey)
 ![Platform](https://img.shields.io/badge/platform-language--agnostic-informational)
 
 A collection of Agent Skills. This repository is a *container*: the skill itself lives under
@@ -31,7 +31,7 @@ GS-Agent-Skills-main/
 ├── templates/
 │   └── project-AGENTS.md      drop-in AGENTS.md for any other project
 └── skills/
-    ├── verification-first-engineering/
+    ├── codebase-onboarding/\n    │   ├── SKILL.md           session initialization and evidence-backed orientation\n    │   ├── routing.json       session-start routing triggers\n    │   ├── references/\n    │   │   └── session-brief.md\n    │   └── evals/\n    │       ├── evals.json     8 onboarding scenarios\n    │       └── results.json   NOT RUN — no evaluation transcripts yet\n    ├── verification-first-engineering/
     │   ├── SKILL.md           the skill: frontmatter + instructions
     │   ├── references/
     │   │   ├── verification-patterns.md
@@ -78,7 +78,7 @@ GS-Agent-Skills-main/
 
 ## The skills
 
-**verification-first-engineering** enforces evidence-driven engineering: verification is a
+**codebase-onboarding** establishes repository identity, governance, architecture, current-work context, and verification limits before task work. It is inspection-only, preserves working state, distinguishes current evidence from historical documentation, and produces a bounded session brief.\n\n**verification-first-engineering** enforces evidence-driven engineering: verification is a
 gate, not an afterthought. It defines nine principles, P-001 through P-009, covering
 evidence before claims, incremental verification by blast radius, deterministic testing,
 structured diagnostics, explicit result classification, and authorization boundaries.
@@ -243,7 +243,7 @@ node tools/eval-router.mjs
 node tools/eval-router.mjs --suite evals/routing-heldout.json   # informational
 
 # Agent Skills reference validator (Python, via uv)
-uvx --from skills-ref agentskills validate skills/verification-first-engineering
+uvx --from skills-ref agentskills validate skills/codebase-onboarding\nuvx --from skills-ref agentskills validate skills/verification-first-engineering
 uvx --from skills-ref agentskills validate skills/project-isolation
 uvx --from skills-ref agentskills validate skills/secure-engineering-workflows
 uvx --from skills-ref agentskills validate skills/release-and-rollback-safety
@@ -260,7 +260,7 @@ The same command runs in CI on push and pull request:
 
 | Metric | Value |
 | --- | --- |
-| Tracked Files | 38 |
+| Tracked Files | 43 |
 | Recorded Evaluation Result Sets | 5 |
 
 ## Current verification status
