@@ -1,0 +1,8 @@
+{
+  "skill_name": "codebase-onboarding",
+  "status": "NOT RUN",
+  "recorded_at": null,
+  "method": "Eight evaluation scenarios are defined. No baseline or with-skill transcript grading has been performed.",
+  "reason": "The GitHub repository connector can read and write repository content but does not provide an execution environment for running independent agent evaluations. Do not interpret scenario definitions as passing results.",
+  "runs": []
+}
