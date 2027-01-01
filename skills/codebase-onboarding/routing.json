@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "skill_name": "codebase-onboarding",
+  "triggers": [
+    "new coding session",
+    "start a new session",
+    "open a new session",
+    "codebase onboarding",
+    "onboard to this codebase",
+    "repository orientation",
+    "project orientation",
+    "project overview",
+    "understand this repository",
+    "first session in this repo",
+    "recover project context",
+    "initialize coding context"
+  ],
+  "exclusions": [
+    "general knowledge question",
+    "single-file explanation",
+    "continue current implementation task"
+  ]
+}

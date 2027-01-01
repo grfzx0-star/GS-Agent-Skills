@@ -18,12 +18,20 @@
     "pre_trigger_result": "10 / 25",
     "post_trigger_result": "19 / 25",
     "post_trigger_tuning_result": "25 / 25",
-    "tuning_note": "Triggers were tuned against this suite, so 25/25 is an in-sample result. An independent held-out suite is required before claiming general accuracy.",
+    "tuning_note": "The recorded 25/25 result applies to the original 25-case in-sample suite only. The five codebase-onboarding cases appended after that baseline have not been evaluated; do not extend historical baseline claims to them.",
     "v1_1_0_in_sample": "25 / 25",
     "v1_1_0_heldout": "11 / 12",
     "v1_0_0_heldout": "9 / 12",
-    "false_positives": ["eval-25"],
-    "remaining_misses": ["eval-06", "eval-08", "eval-10", "eval-23", "eval-24"],
+    "false_positives": [
+      "eval-25"
+    ],
+    "remaining_misses": [
+      "eval-06",
+      "eval-08",
+      "eval-10",
+      "eval-23",
+      "eval-24"
+    ],
     "note": "Algorithm v1.0 was NOT modified between the two runs; the delta comes only from trigger data."
   },
   "categories": {
@@ -31,7 +39,8 @@
     "multi_skill": 5,
     "negation": 5,
     "out_of_scope": 5,
-    "ambiguous_boundary": 5
+    "ambiguous_boundary": 5,
+    "codebase_onboarding": 5
   },
   "evals": [
     {
@@ -39,7 +48,9 @@
       "category": "skill_specific",
       "prompt": "Investigate a flaky race condition in the background worker and add a minimal deterministic reproduction test.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["verification-first-engineering"],
+      "expected_selected": [
+        "verification-first-engineering"
+      ],
       "baseline_passed": false
     },
     {
@@ -47,7 +58,9 @@
       "category": "skill_specific",
       "prompt": "Create a separate git worktree on a new feature branch so two agents can work without colliding on uncommitted files.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["project-isolation"],
+      "expected_selected": [
+        "project-isolation"
+      ],
       "baseline_passed": false
     },
     {
@@ -55,7 +68,9 @@
       "category": "skill_specific",
       "prompt": "Audit our login handler for hardcoded API tokens, weak SHA-1 hashing, and unvalidated user input.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["secure-engineering-workflows"],
+      "expected_selected": [
+        "secure-engineering-workflows"
+      ],
       "baseline_passed": false
     },
     {
@@ -63,7 +78,9 @@
       "category": "skill_specific",
       "prompt": "Draft an expand/contract database migration plan with a canary stop condition and a tested rollback procedure.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["release-and-rollback-safety"],
+      "expected_selected": [
+        "release-and-rollback-safety"
+      ],
       "baseline_passed": true
     },
     {
@@ -71,7 +88,9 @@
       "category": "skill_specific",
       "prompt": "Deprecate the v1 /orders REST payload field with a sunset date and add consumer-driven contract tests.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["api-contract-evolution"],
+      "expected_selected": [
+        "api-contract-evolution"
+      ],
       "baseline_passed": false
     },
     {
@@ -79,7 +98,10 @@
       "category": "multi_skill",
       "prompt": "Review the public webhook endpoint payload changes and ensure incoming signatures and secrets are strictly validated.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["api-contract-evolution", "secure-engineering-workflows"],
+      "expected_selected": [
+        "api-contract-evolution",
+        "secure-engineering-workflows"
+      ],
       "baseline_passed": false
     },
     {
@@ -87,7 +109,10 @@
       "category": "multi_skill",
       "prompt": "Verify the exact tagged build artifact with a full test suite run before cutting the production release.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["release-and-rollback-safety", "verification-first-engineering"],
+      "expected_selected": [
+        "release-and-rollback-safety",
+        "verification-first-engineering"
+      ],
       "baseline_passed": false
     },
     {
@@ -95,7 +120,10 @@
       "category": "multi_skill",
       "prompt": "Before installing a new third-party package, verify we are in a clean local virtualenv and audit the dependency against the registry.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["project-isolation", "secure-engineering-workflows"],
+      "expected_selected": [
+        "project-isolation",
+        "secure-engineering-workflows"
+      ],
       "baseline_passed": false
     },
     {
@@ -103,7 +131,10 @@
       "category": "multi_skill",
       "prompt": "Plan a zero-downtime schema migration and parallel-change rollout for breaking changes in our event message format.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["api-contract-evolution", "release-and-rollback-safety"],
+      "expected_selected": [
+        "api-contract-evolution",
+        "release-and-rollback-safety"
+      ],
       "baseline_passed": false
     },
     {
@@ -111,7 +142,10 @@
       "category": "multi_skill",
       "prompt": "Confirm the current git branch and repository root, then run incremental unit tests on the modified module.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["project-isolation", "verification-first-engineering"],
+      "expected_selected": [
+        "project-isolation",
+        "verification-first-engineering"
+      ],
       "baseline_passed": false
     },
     {
@@ -120,7 +154,9 @@
       "prompt": "Fix the parser bug and run unit tests, but do not use verification-first-engineering.",
       "expected_decision": "NO_SKILL",
       "expected_selected": [],
-      "expected_excluded": ["verification-first-engineering"],
+      "expected_excluded": [
+        "verification-first-engineering"
+      ],
       "baseline_passed": true
     },
     {
@@ -128,8 +164,12 @@
       "category": "negation",
       "prompt": "Review the API breaking change and security posture, skip secure-engineering-workflows.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["api-contract-evolution"],
-      "expected_excluded": ["secure-engineering-workflows"],
+      "expected_selected": [
+        "api-contract-evolution"
+      ],
+      "expected_excluded": [
+        "secure-engineering-workflows"
+      ],
       "baseline_passed": true
     },
     {
@@ -137,7 +177,9 @@
       "category": "negation",
       "prompt": "Inspect the authentication code for leaked credentials without modifying any repository files.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["secure-engineering-workflows"],
+      "expected_selected": [
+        "secure-engineering-workflows"
+      ],
       "note": "The negation is an action constraint, not a skill exclusion.",
       "baseline_passed": true
     },
@@ -146,7 +188,9 @@
       "category": "negation",
       "prompt": "Check git status and branch boundaries across the repo; avoid changing branches or committing.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["project-isolation"],
+      "expected_selected": [
+        "project-isolation"
+      ],
       "note": "The negation is a procedural constraint, not a skill exclusion.",
       "baseline_passed": false
     },
@@ -155,8 +199,12 @@
       "category": "negation",
       "prompt": "Apply api-contract-evolution to the CLI flags, without release-and-rollback-safety.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["api-contract-evolution"],
-      "expected_excluded": ["release-and-rollback-safety"],
+      "expected_selected": [
+        "api-contract-evolution"
+      ],
+      "expected_excluded": [
+        "release-and-rollback-safety"
+      ],
       "baseline_passed": true
     },
     {
@@ -220,7 +268,10 @@
       "category": "ambiguous_boundary",
       "prompt": "Inspect the personal-ai-ocr pipeline for local input path traversal risks and verify repo isolation before any edits.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["project-isolation", "secure-engineering-workflows"],
+      "expected_selected": [
+        "project-isolation",
+        "secure-engineering-workflows"
+      ],
       "baseline_passed": false
     },
     {
@@ -228,7 +279,10 @@
       "category": "ambiguous_boundary",
       "prompt": "Modify the JSON output format emitted by the OCR CLI tool for downstream consumers and verify with contract fixtures.",
       "expected_decision": "SUGGEST",
-      "expected_selected": ["api-contract-evolution", "verification-first-engineering"],
+      "expected_selected": [
+        "api-contract-evolution",
+        "verification-first-engineering"
+      ],
       "baseline_passed": false
     },
     {
@@ -238,6 +292,56 @@
       "expected_decision": "NO_SKILL",
       "expected_selected": [],
       "baseline_passed": true
+    },
+    {
+      "id": "eval-26",
+      "category": "codebase_onboarding",
+      "prompt": "Start a new coding session and give me a codebase onboarding brief for this repository.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": [
+        "codebase-onboarding"
+      ],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-27",
+      "category": "codebase_onboarding",
+      "prompt": "We switched repositories; recover project context and provide repository orientation before task work.",
+      "expected_decision": "SUGGEST",
+      "expected_selected": [
+        "codebase-onboarding"
+      ],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-28",
+      "category": "codebase_onboarding",
+      "prompt": "Do not use repository orientation or project overview; explain this one function only.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "expected_excluded": [
+        "codebase-onboarding"
+      ],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-29",
+      "category": "codebase_onboarding",
+      "prompt": "Continue the current implementation task and explain this single file without starting a new session.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "baseline_passed": false
+    },
+    {
+      "id": "eval-30",
+      "category": "codebase_onboarding",
+      "prompt": "Onboard to this codebase, but do not use codebase-onboarding.",
+      "expected_decision": "NO_SKILL",
+      "expected_selected": [],
+      "expected_excluded": [
+        "codebase-onboarding"
+      ],
+      "baseline_passed": false
     }
   ]
 }

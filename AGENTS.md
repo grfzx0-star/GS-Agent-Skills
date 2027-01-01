@@ -39,6 +39,7 @@ Load and follow the relevant skill before performing matching work:
 
 - `verification-first-engineering` for implementation, debugging, refactoring, review,
   and verification.
+- `codebase-onboarding` at the start of a new coding session or after a repository-context switch, before task work; onboarding is inspection-only and never authorizes implementation.
 - `project-isolation` before repository, branch, worktree, staging, commit, push,
   dependency, or parallel-agent operations.
 - `secure-engineering-workflows` for secrets, sensitive data, input validation,
