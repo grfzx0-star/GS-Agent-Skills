@@ -31,7 +31,15 @@ GS-Agent-Skills-main/
 ├── templates/
 │   └── project-AGENTS.md      drop-in AGENTS.md for any other project
 └── skills/
-    ├── codebase-onboarding/\n    │   ├── SKILL.md           session initialization and evidence-backed orientation\n    │   ├── routing.json       session-start routing triggers\n    │   ├── references/\n    │   │   └── session-brief.md\n    │   └── evals/\n    │       ├── evals.json     8 onboarding scenarios\n    │       └── results.json   NOT RUN — no evaluation transcripts yet\n    ├── verification-first-engineering/
+    ├── codebase-onboarding/
+    │   ├── SKILL.md           session initialization and evidence-backed orientation
+    │   ├── routing.json       session-start routing triggers
+    │   ├── references/
+    │   │   └── session-brief.md
+    │   └── evals/
+    │       ├── evals.json     8 onboarding scenarios
+    │       └── results.json   NOT RUN — no evaluation transcripts yet
+    ├── verification-first-engineering/
     │   ├── SKILL.md           the skill: frontmatter + instructions
     │   ├── references/
     │   │   ├── verification-patterns.md
@@ -78,7 +86,9 @@ GS-Agent-Skills-main/
 
 ## The skills
 
-**codebase-onboarding** establishes repository identity, governance, architecture, current-work context, and verification limits before task work. It is inspection-only, preserves working state, distinguishes current evidence from historical documentation, and produces a bounded session brief.\n\n**verification-first-engineering** enforces evidence-driven engineering: verification is a
+**codebase-onboarding** establishes repository identity, governance, architecture, current-work context, and verification limits before task work. It is inspection-only, preserves working state, distinguishes current evidence from historical documentation, and produces a bounded session brief.
+
+**verification-first-engineering** enforces evidence-driven engineering: verification is a
 gate, not an afterthought. It defines nine principles, P-001 through P-009, covering
 evidence before claims, incremental verification by blast radius, deterministic testing,
 structured diagnostics, explicit result classification, and authorization boundaries.
@@ -243,7 +253,8 @@ node tools/eval-router.mjs
 node tools/eval-router.mjs --suite evals/routing-heldout.json   # informational
 
 # Agent Skills reference validator (Python, via uv)
-uvx --from skills-ref agentskills validate skills/codebase-onboarding\nuvx --from skills-ref agentskills validate skills/verification-first-engineering
+uvx --from skills-ref agentskills validate skills/codebase-onboarding
+uvx --from skills-ref agentskills validate skills/verification-first-engineering
 uvx --from skills-ref agentskills validate skills/project-isolation
 uvx --from skills-ref agentskills validate skills/secure-engineering-workflows
 uvx --from skills-ref agentskills validate skills/release-and-rollback-safety
