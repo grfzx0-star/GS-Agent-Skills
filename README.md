@@ -130,6 +130,9 @@ reproduction conditions, recommended resolution. See
 - [`GOVERNANCE.md`](GOVERNANCE.md) — repository scope, the read-only default operating
   mode, the blood research policy, and the acceptance criteria a change must meet before it
   is called complete.
+- [`governance/RESEARCH_REFERENCES.md`](governance/RESEARCH_REFERENCES.md) — curated external
+  research references for AI-agent architecture, security, and governance; references do not
+  define repository policy or grant authorization.
 - [`AGENTS.md`](AGENTS.md) and [`SECURITY.md`](SECURITY.md) — agent instructions for this
   repository and the vulnerability reporting policy.
 - [`templates/project-AGENTS.md`](templates/project-AGENTS.md) — a bilingual (English rules,
